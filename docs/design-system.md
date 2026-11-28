@@ -62,12 +62,12 @@ Poppins via `next/font` (self-hosted, OFL licence), weights 400 / 500 / 600.
 ### Spacing, radius, elevation
 
 - Spacing: Tailwind's 4px scale. Page padding 16 (mobile), 24 (tablet), 32 (desktop). Card padding 16 (mobile), 24 (desktop).
-- Radius: `sm` 8px (chips, small buttons), `md` 12px (buttons, inputs), `lg` 16px (cards, dialogs, sheets), `full` (badges, avatars, FAB).
+- Radius (Tailwind names): `rounded-sm` 8px (chips), `rounded-lg` 12px (buttons, inputs), `rounded-xl` 16px (cards, dialogs, sheets), `rounded-full` (badges, avatars). shadcn components already use `lg` for controls and `xl` for cards.
 - Elevation: `xs` = `0 1px 0 rgb(0 0 0 / 0.05)` (cards); `sm` = `0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)` (primary buttons, popovers); `overlay` for sheets and dialogs only.
 
 ### Interaction
 
-- Touch targets at least 44×44px.
+- Touch targets at least 44×44px (default button and input height is 44px).
 - Focus: 2px `--accent-blue` ring with 2px offset, visible on keyboard focus only.
 - Motion: 150ms colour transitions; 200–250ms ease-out for sheets and drawers; all motion disabled under `prefers-reduced-motion`.
 - Breakpoints: Tailwind defaults. Below `md` (768px): bottom tab bar. `md`–`lg`: icon-only sidebar. `lg`+ (1024px): full sidebar.

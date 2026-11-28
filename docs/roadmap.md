@@ -10,7 +10,7 @@ Next.js + TypeScript strict, Tailwind, shadcn/ui, ESLint/Prettier, pnpm; Supabas
 
 ## Phase 1 — Foundation
 
-Schema for profiles, households, members, invites; invite trigger; RLS helpers. Google sign-in, sign-out, "not invited" page. Design tokens, Poppins, app shell (tab bar, sidebar, sticky header), visibility badge, empty / loading / error patterns, quick-add entry point. Settings: household members, invite by email, remove member. PWA manifest and placeholder icon.
+Schema for profiles, households, members, invites; invite trigger; RLS helpers. Google sign-in, sign-out, "not invited" page. Design tokens, Poppins, app shell (tab bar, sidebar, sticky header), visibility badge, empty / loading / error patterns. (Quick-add moves to phase 3, D40.) Settings: household members, invite by email, remove member. PWA manifest and placeholder icon.
 
 **Done when:** an invited Google account signs in and lands on Home; an uninvited one is refused; a non-member gets no data (pgTAP); the shell works on iPhone (installed to the home screen) and desktop; keyboard and screen-reader basics pass.
 

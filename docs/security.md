@@ -12,7 +12,9 @@ Status: **Approved** (2026-11-28).
 
 1. An admin invites an email address (`household_invites`).
 2. A Postgres trigger on new auth users rejects any email without a pending invite, so uninvited Google accounts never get an account.
-3. Even if a user existed without a membership, RLS returns no household data to them. The app shows a "not invited" page.
+3. Even if a user existed without a membership, RLS returns no household data to them. The app shows a "no access" page.
+4. Only Google accounts can join. The trigger rejects other providers unless `private.settings.allow_email_auth` is on, which only the local seed sets. **The Email provider must also be disabled in the production Supabase project**, so nobody can claim an invited address with a password.
+5. A returning account without a household (for example a removed member who was invited again) joins through `accept_pending_invite()`, which reads the email from the signed session token, never from the caller.
 
 Removing a member deletes their membership; their private records become inaccessible to everyone, including admins. What happens to their shared records (keep, reassign) is decided when removal is implemented.
 

@@ -21,12 +21,22 @@ Supabase (Postgres, Auth, RLS, Storage, Realtime) · Zod · Vitest · Playwright
 
 ```bash
 pnpm install
-pnpm db:start            # starts local Supabase; prints the API URL and publishable key
-cp .env.example .env.local   # then paste the values from the previous step
+pnpm db:start            # start local Supabase (Docker / OrbStack)
+pnpm db:reset            # apply migrations and the local seed
+pnpm env:local           # write .env.local from the running local stack
 pnpm dev                 # http://localhost:3000
 ```
 
 Local Supabase Studio runs at http://127.0.0.1:54323.
+
+### Signing in locally
+
+- **Test accounts:** the seed invites `alex@example.test` (admin) and `sam@example.test` (member).
+  `pnpm test:e2e` creates them with the password in `e2e/support/accounts.ts`; after that, use the
+  "Test accounts (local only)" form on the sign-in page.
+- **Your Google account:** needs a Google OAuth client (see Deployment) and an invite. In local
+  Studio's SQL editor run `select private.create_household('Our household', 'you@gmail.com');`
+  or insert a row into `household_invites` for the seeded household.
 
 ## Scripts
 
@@ -50,3 +60,10 @@ after each one.
 ## Deployment
 
 Documented in Phase 7 (Supabase production project, Google OAuth client, Vercel, backups).
+Production checklist so far:
+
+- Supabase Auth: enable **Google**, **disable Email**, set the site URL and redirect URL
+  (`https://<domain>/auth/callback`).
+- Create the household once from the SQL editor:
+  `select private.create_household('Our household', 'admin@gmail.com');`
+- Never set `NEXT_PUBLIC_ENABLE_TEST_SIGN_IN` in production.

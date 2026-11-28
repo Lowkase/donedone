@@ -1,6 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-test("home page renders the app name", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "DoneDone" })).toBeVisible();
+test("signed-out visitors are sent to sign-in", async ({ page }) => {
+  await page.goto("/settings");
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
+});
+
+test("the web app manifest is served", async ({ request }) => {
+  const response = await request.get("/manifest.webmanifest");
+  expect(response.ok()).toBe(true);
+  expect(await response.json()).toMatchObject({ name: "DoneDone", display: "standalone" });
 });

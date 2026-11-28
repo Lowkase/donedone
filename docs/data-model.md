@@ -8,8 +8,10 @@ Status: **Approved** (2026-11-28). All tables live in Postgres (Supabase) with R
 | ------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | `profiles`          | `id` (= auth user id), `display_name`, `avatar_url`                | Created when an invited user first signs in.                                                                     |
 | `households`        | `id`, `name`                                                       |                                                                                                                  |
-| `household_members` | `household_id`, `user_id`, `role` (`admin` \| `member`)            | Primary key on both ids.                                                                                         |
+| `household_members` | `household_id`, `user_id`, `role` (`admin` \| `member`)            | Primary key on both ids; a user belongs to one household (D37). The last admin can't be removed or demoted.      |
 | `household_invites` | `id`, `household_id`, `email`, `role`, `invited_by`, `accepted_at` | A trigger on new auth users rejects any email without a pending invite, then creates the profile and membership. |
+
+Supporting objects in the non-API `private` schema: `settings` (single row; `allow_email_auth`), membership helpers used by policies, and `create_household(name, admin_email)` for bootstrapping a household from the SQL editor.
 
 ## Lists
 

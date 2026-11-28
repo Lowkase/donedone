@@ -1,4 +1,3 @@
 pnpm-lock.yaml
 .next
 supabase/.temp
-src/lib/supabase/database.types.ts

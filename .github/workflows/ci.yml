@@ -13,6 +13,10 @@ jobs:
   check:
     name: Lint, typecheck, unit tests, build
     runs-on: ubuntu-latest
+    env:
+      # Placeholders so the build can validate its environment; nothing connects to them.
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -26,10 +30,9 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
-  e2e:
-    name: End-to-end tests
+  database:
+    name: Database permission tests
     runs-on: ubuntu-latest
-    needs: check
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -37,6 +40,22 @@ jobs:
           node-version: 24
       - run: corepack enable pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,supavisor,realtime,storage-api,postgres-meta
+      - run: pnpm db:test
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    needs: [check, database]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: corepack enable pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,supavisor,postgres-meta
+      - run: pnpm env:local
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm build
       - run: pnpm test:e2e

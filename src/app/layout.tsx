@@ -1,5 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
+
+import { Toaster } from "@/components/ui/sonner";
+
 import "./globals.css";
 
 const poppins = Poppins({
@@ -9,14 +12,26 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "DoneDone",
+  title: { default: "DoneDone", template: "%s · DoneDone" },
   description: "Our household, organized.",
+  applicationName: "DoneDone",
+  appleWebApp: { capable: true, title: "DoneDone", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#fbf9f5",
+  colorScheme: "light",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-CA" className={`${poppins.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="min-h-full">
+        {children}
+        <Toaster position="top-center" />
+      </body>
     </html>
   );
 }
