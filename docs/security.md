@@ -64,4 +64,5 @@ Playwright repeats the key cases through the UI with two test users.
 - Server Actions validate all input with Zod; IDs are never trusted to imply access (RLS decides).
 - Recipe URL import blocks private network addresses, limits time and size, and only reads JSON-LD.
 - Secrets live in environment variables; `.env.example` documents them. The service-role key is never used by the deployed app.
+- Environment files are protected three ways: `.gitignore` excludes every `.env*` file except `.env.example`; CI fails if any other `.env` file is ever committed; and `.claude/settings.json` denies Claude reading or editing `.env` files and force-adding ignored files to git.
 - Security headers (CSP, frame-ancestors, referrer policy) set in Next.js config.
