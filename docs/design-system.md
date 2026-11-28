@@ -1,10 +1,10 @@
 # Design system
 
-Derived from the visual character of plurilogai.com (inspected 2026-11-28). We take its feel, not its assets: no logo, illustrations, copy or code are reused, and the background grid is dropped.
+Derived from the visual character of plurilogai.com (inspected 2026-11-28). We take its feel, not its assets: no logo, illustrations, copy or code are reused.
 
 ## What we take from the reference
 
-- Warm off-white page (`#FBF9F5`) with white cards: paper-like, not clinical grey.
+- White page with a faint grid (1px `#F4F4F5` lines every 32px), with white cards and navigation sitting on top (D45).
 - Poppins at three weights (400, 500, 600) with slightly negative letter-spacing.
 - Neutrals from Tailwind's zinc scale; a warm near-black for primary actions.
 - Almost no shadow. Cards are separated by a 1px light border and a 1px bottom shadow.
@@ -25,24 +25,25 @@ Defined as CSS variables and mapped into Tailwind's theme (shadcn/ui convention)
 
 ### Colour
 
-| Token                      | Value                 | Use                                       |
-| -------------------------- | --------------------- | ----------------------------------------- |
-| `--background`             | `#FBF9F5`             | Page                                      |
-| `--card`                   | `#FFFFFF`             | Cards, sheets, inputs                     |
-| `--muted`                  | `#F4F4F5`             | Hover rows, subtle fills                  |
-| `--foreground`             | `#18181B`             | Primary text                              |
-| `--foreground-secondary`   | `#52525B`             | Body copy, descriptions                   |
-| `--foreground-muted`       | `#71717A`             | Metadata, placeholders                    |
-| `--border`                 | `#E4E4E7`             | Card and input borders                    |
-| `--border-faint`           | `#F4F4F5`             | Dividers within cards                     |
-| `--primary`                | `#1C1B1A`             | Primary buttons, FAB                      |
-| `--primary-hover`          | `#2E2C2A`             |                                           |
-| `--primary-foreground`     | `#FFFFFF`             |                                           |
-| `--accent-blue` / `-tint`  | `#2F63C8` / `#EEF3FD` | Shared indicator, links, info, focus ring |
-| `--accent-amber` / `-tint` | `#B45309` / `#FEF3C7` | Recipes, "To try", warnings               |
-| `--accent-peach` / `-tint` | `#9A3412` / `#FBEDE8` | Meals, favourites                         |
-| `--success` / `-tint`      | `#15803D` / `#DCFCE7` | Confirmations                             |
-| `--danger` / `-tint`       | `#B91C1C` / `#FEE2E2` | Destructive actions, errors               |
+| Token                         | Value                 | Use                                       |
+| ----------------------------- | --------------------- | ----------------------------------------- |
+| `--background`                | `#FFFFFF`             | Page                                      |
+| `--grid-line` / `--grid-size` | `#F4F4F5` / `32px`    | Page grid                                 |
+| `--card`                      | `#FFFFFF`             | Cards, sheets, inputs                     |
+| `--muted`                     | `#F4F4F5`             | Hover rows, subtle fills                  |
+| `--foreground`                | `#18181B`             | Primary text                              |
+| `--foreground-secondary`      | `#52525B`             | Body copy, descriptions                   |
+| `--foreground-muted`          | `#71717A`             | Metadata, placeholders                    |
+| `--border`                    | `#E4E4E7`             | Card and input borders                    |
+| `--border-faint`              | `#F4F4F5`             | Dividers within cards                     |
+| `--primary`                   | `#1C1B1A`             | Primary buttons, FAB                      |
+| `--primary-hover`             | `#2E2C2A`             |                                           |
+| `--primary-foreground`        | `#FFFFFF`             |                                           |
+| `--accent-blue` / `-tint`     | `#2F63C8` / `#EEF3FD` | Shared indicator, links, info, focus ring |
+| `--accent-amber` / `-tint`    | `#B45309` / `#FEF3C7` | Recipes, "To try", warnings               |
+| `--accent-peach` / `-tint`    | `#9A3412` / `#FBEDE8` | Meals, favourites                         |
+| `--success` / `-tint`         | `#15803D` / `#DCFCE7` | Confirmations                             |
+| `--danger` / `-tint`          | `#B91C1C` / `#FEE2E2` | Destructive actions, errors               |
 
 All text and tint pairs to be verified at ≥4.5:1 when implemented.
 
