@@ -18,7 +18,8 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --local 2>/dev/null > src/lib/supabase/database.types.ts && prettier --write --log-level warn src/lib/supabase/database.types.ts",
-    "env:local": "node scripts/local-env.mjs"
+    "env:local": "node scripts/local-env.mjs",
+    "test:e2e:local": "NEXT_DIST_DIR=.next-test next build && NEXT_DIST_DIR=.next-test PORT=3100 CI=true playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
