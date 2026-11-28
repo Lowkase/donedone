@@ -22,17 +22,18 @@ Removing a member deletes their membership; their private records become inacces
 
 Enforced in Postgres RLS; the UI only reflects it.
 
-| Record                                 | Read              | Edit              | Delete / change visibility |
-| -------------------------------------- | ----------------- | ----------------- | -------------------------- |
-| Private list or recipe (and its items) | Owner             | Owner             | Owner                      |
-| Shared list or recipe (and its items)  | Household members | Household members | Owner or admin             |
-| Meal plan entry                        | Household members | Household members | Household members          |
-| Household, members                     | Household members | Admin             | Admin                      |
-| Invites                                | Admin             | Admin             | Admin                      |
+| Record                                 | Read              | Edit              | Delete / change visibility                     |
+| -------------------------------------- | ----------------- | ----------------- | ---------------------------------------------- |
+| Private list or recipe (and its items) | Owner             | Owner             | Owner                                          |
+| Shared list or recipe (and its items)  | Household members | Household members | Trash: owner or admin. Visibility: owner (D41) |
+| Meal plan entry                        | Household members | Household members | Household members                              |
+| Household, members                     | Household members | Admin             | Admin                                          |
+| Invites                                | Admin             | Admin             | Admin                                          |
 
 - Admins have no special read access to private records.
 - Membership checks use a `SECURITY DEFINER` helper (`is_household_member`, `is_household_admin`) to avoid recursive policies.
-- Triggers block changing `owner_id` and allow only the owner to change `visibility`.
+- Triggers block changing `owner_id`, `household_id` and `kind`, allow only the owner to change `visibility`, and allow only the owner (or an admin, for shared lists) to move a list to or from the trash.
+- Items of a list in the trash can be read but not changed. Lists stay in the trash 30 days; a daily `pg_cron` job (`private.purge_trash`) deletes older ones.
 - Storage policies on `recipe-photos` follow the recipe's visibility.
 - Realtime subscriptions respect the same RLS policies.
 

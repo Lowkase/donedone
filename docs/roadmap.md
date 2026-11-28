@@ -14,7 +14,7 @@ Schema for profiles, households, members, invites; invite trigger; RLS helpers. 
 
 **Done when:** an invited Google account signs in and lands on Home; an uninvited one is refused; a non-member gets no data (pgTAP); the shell works on iPhone (installed to the home screen) and desktop; keyboard and screen-reader basics pass.
 
-## Phase 2 — Lists (checklist and inventory)
+## Phase 2 — Lists (checklist and inventory) ✅ (2026-11-28)
 
 Lists and items, private / shared, create / rename / delete with 30-day trash, reorder, clear ticked, pins on Home. Inventory: "used it", "add to shopping list" (wired up in phase 3), paste import with added / removed / unchanged preview.
 

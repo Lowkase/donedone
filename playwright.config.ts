@@ -6,6 +6,7 @@ const baseURL = `http://localhost:${PORT}`;
 export default defineConfig({
   testDir: "./e2e",
   globalSetup: "./e2e/global-setup.ts",
+  globalTeardown: "./e2e/global-teardown.ts",
   // Tests share the seeded accounts, so run them one at a time.
   workers: 1,
   forbidOnly: !!process.env.CI,

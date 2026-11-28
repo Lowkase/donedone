@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
 import { Logo, LogoMark } from "./logo";
-import { SidebarNav } from "./sidebar-nav";
-import { TabBar } from "./tab-bar";
+import { SidebarNav, SidebarNavLinks } from "./sidebar-nav";
+import { TabBar, TabBarLinks } from "./tab-bar";
 import { UserMenu, UserMenuSkeleton } from "./user-menu";
 
 /**
@@ -30,7 +30,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <LogoMark className="lg:hidden" />
           <Logo className="hidden lg:inline-flex" />
         </Link>
-        <SidebarNav />
+        <Suspense fallback={<SidebarNavLinks pathname={null} />}>
+          <SidebarNav />
+        </Suspense>
         <div className="mt-auto">
           <Suspense fallback={<UserMenuSkeleton showName />}>
             <UserMenu showName />
@@ -61,7 +63,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <TabBar />
+      <Suspense fallback={<TabBarLinks pathname={null} />}>
+        <TabBar />
+      </Suspense>
     </div>
   );
 }

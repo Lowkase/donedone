@@ -135,6 +135,163 @@ export type Database = {
         };
         Relationships: [];
       };
+      list_items: {
+        Row: {
+          amount: string | null;
+          created_at: string;
+          created_by: string | null;
+          done: boolean;
+          done_at: string | null;
+          id: string;
+          list_id: string;
+          name: string;
+          note: string | null;
+          position: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          done?: boolean;
+          done_at?: string | null;
+          id?: string;
+          list_id: string;
+          name: string;
+          note?: string | null;
+          position?: number;
+          updated_at?: string;
+        };
+        Update: {
+          amount?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          done?: boolean;
+          done_at?: string | null;
+          id?: string;
+          list_id?: string;
+          name?: string;
+          note?: string | null;
+          position?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "list_items_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "list_items_list_id_fkey";
+            columns: ["list_id"];
+            isOneToOne: false;
+            referencedRelation: "lists";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      list_pins: {
+        Row: {
+          created_at: string;
+          list_id: string;
+          position: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          list_id: string;
+          position?: number;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          list_id?: string;
+          position?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "list_pins_list_id_fkey";
+            columns: ["list_id"];
+            isOneToOne: false;
+            referencedRelation: "lists";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "list_pins_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lists: {
+        Row: {
+          created_at: string;
+          deleted_at: string | null;
+          deleted_by: string | null;
+          household_id: string;
+          id: string;
+          kind: Database["public"]["Enums"]["list_kind"];
+          name: string;
+          owner_id: string;
+          updated_at: string;
+          visibility: Database["public"]["Enums"]["visibility"];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_by?: string | null;
+          household_id: string;
+          id?: string;
+          kind: Database["public"]["Enums"]["list_kind"];
+          name: string;
+          owner_id: string;
+          updated_at?: string;
+          visibility: Database["public"]["Enums"]["visibility"];
+        };
+        Update: {
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_by?: string | null;
+          household_id?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["list_kind"];
+          name?: string;
+          owner_id?: string;
+          updated_at?: string;
+          visibility?: Database["public"]["Enums"]["visibility"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lists_deleted_by_fkey";
+            columns: ["deleted_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lists_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lists_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -166,9 +323,15 @@ export type Database = {
     };
     Functions: {
       accept_pending_invite: { Args: Record<PropertyKey, never>; Returns: boolean };
+      apply_list_import: {
+        Args: { additions: Json; amount_updates: Json; remove_ids: string[]; target_list: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       household_role: "admin" | "member";
+      list_kind: "checklist" | "inventory";
+      visibility: "private" | "shared";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -284,6 +447,8 @@ export const Constants = {
   public: {
     Enums: {
       household_role: ["admin", "member"],
+      list_kind: ["checklist", "inventory"],
+      visibility: ["private", "shared"],
     },
   },
 } as const;

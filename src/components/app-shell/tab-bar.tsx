@@ -11,8 +11,11 @@ const accentText = { blue: "text-blue", amber: "text-amber", peach: "text-peach"
 
 /** Phone navigation: fixed bottom tab bar, clear of the iOS home indicator. */
 export function TabBar() {
-  const pathname = usePathname();
+  return <TabBarLinks pathname={usePathname()} />;
+}
 
+/** Without a pathname (while it streams in) no item is marked current. */
+export function TabBarLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label="Main"
@@ -20,7 +23,7 @@ export function TabBar() {
     >
       <ul className="mx-auto grid h-(--tab-bar-height) max-w-lg grid-cols-5">
         {NAV_ITEMS.map(({ href, label, icon: Icon, accent }) => {
-          const active = isActive(pathname, href);
+          const active = pathname !== null && isActive(pathname, href);
           return (
             <li key={href} className="flex">
               <Link

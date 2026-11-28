@@ -15,11 +15,11 @@ Status: **Approved** (2026-11-28). Rationale for each point is in [decisions.md]
 
 One system, three kinds (D19):
 
-| Kind                             | Items                                           | Actions                                                                                                                                   |
-| -------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Checklist                        | name, done, optional note                       | add, tick, edit, reorder, delete; clear ticked                                                                                            |
-| Inventory (freezer, fridge, any) | name, optional amount                           | add, remove ("used it"), "add to shopping list"; **paste a list** to replace contents with a preview of added / removed / unchanged (D13) |
-| Shopping                         | name, optional amount, optional store tag, done | see Shopping                                                                                                                              |
+| Kind                             | Items                                           | Actions                                                                                                                                                                                     |
+| -------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Checklist                        | name, done, optional note                       | add, tick, edit, reorder, delete; clear ticked                                                                                                                                              |
+| Inventory (freezer, fridge, any) | name, optional amount                           | add, remove ("used it", with undo), "add to shopping list" (phase 3); **paste a list** to replace contents with a preview of added / removed / unchanged (D13); sorted alphabetically (D42) |
+| Shopping                         | name, optional amount, optional store tag, done | see Shopping                                                                                                                                                                                |
 
 - Create, rename, delete lists; choose private/shared.
 - Pin lists to Home (per person).

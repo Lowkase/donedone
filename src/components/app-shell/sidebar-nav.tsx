@@ -11,12 +11,15 @@ const accentText = { blue: "text-blue", amber: "text-amber", peach: "text-peach"
 
 /** Tablet and desktop navigation: icon rail at md, full labels at lg. */
 export function SidebarNav() {
-  const pathname = usePathname();
+  return <SidebarNavLinks pathname={usePathname()} />;
+}
 
+/** Without a pathname (while it streams in) no item is marked current. */
+export function SidebarNavLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Main" className="flex flex-col gap-1">
       {NAV_ITEMS.map(({ href, label, icon: Icon, accent }) => {
-        const active = isActive(pathname, href);
+        const active = pathname !== null && isActive(pathname, href);
         return (
           <Link
             key={href}

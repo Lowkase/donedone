@@ -15,12 +15,14 @@ Supporting objects in the non-API `private` schema: `settings` (single row; `all
 
 ## Lists
 
-| Table        | Key columns                                                                                                                                     | Notes                                                                            |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `lists`      | `id`, `household_id`, `owner_id`, `kind` (`checklist` \| `inventory` \| `shopping`), `name`, `visibility` (`private` \| `shared`), `deleted_at` | One shopping list per household (partial unique index). `deleted_at` = in trash. |
-| `list_items` | `id`, `list_id`, `name`, `amount` (text), `store_id`, `note`, `done`, `done_at`, `position`, `created_by`                                       | Visibility comes from the parent list. `amount` is free text ("2 L", "3 bags").  |
-| `stores`     | `id`, `household_id`, `name`                                                                                                                    | Store tags for shopping items.                                                   |
-| `list_pins`  | `user_id`, `list_id`, `position`                                                                                                                | Lists each person pins to Home.                                                  |
+| Table        | Key columns                                                                                                                                                    | Notes                                                                            |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `lists`      | `id`, `household_id`, `owner_id`, `kind` (`checklist` \| `inventory`; `shopping` added in phase 3), `name`, `visibility` (`private` \| `shared`), `deleted_at` | One shopping list per household (partial unique index). `deleted_at` = in trash. |
+| `list_items` | `id`, `list_id`, `name`, `amount` (text), `store_id`, `note`, `done`, `done_at`, `position`, `created_by`                                                      | Visibility comes from the parent list. `amount` is free text ("2 L", "3 bags").  |
+| `stores`     | `id`, `household_id`, `name`                                                                                                                                   | Store tags for shopping items.                                                   |
+| `list_pins`  | `user_id`, `list_id`, `position`                                                                                                                               | Lists each person pins to Home.                                                  |
+
+Lists functions: `private.can_access_list` / `can_edit_list_items` (used by policies), `public.apply_list_import(list, remove_ids, amount_updates, additions)` (applies a reviewed paste import in one transaction, as the caller so RLS still applies), and `private.purge_trash()` (run daily by `pg_cron`).
 
 ## Recipes
 
