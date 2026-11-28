@@ -21,7 +21,7 @@ Supabase (Postgres, Auth, RLS, Storage, Realtime) · Zod · Vitest · Playwright
 
 ```bash
 pnpm install
-pnpm db:start            # start local Supabase (Docker / OrbStack)
+pnpm db:start            # start local Supabase (loads Google OAuth values from supabase/.env)
 pnpm db:reset            # apply migrations and the local seed
 pnpm env:local           # write .env.local from the running local stack
 pnpm dev                 # http://localhost:3000
