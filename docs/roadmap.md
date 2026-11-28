@@ -2,13 +2,13 @@
 
 Status: **Approved** (2026-11-28). Each phase ends with a production build, passing tests, and a commit series on GitHub. Phases are sequential; each depends on the one before.
 
-## Phase 0 — Project setup
+## Phase 0 — Project setup ✅ (2026-11-28)
 
 Next.js + TypeScript strict, Tailwind, shadcn/ui, ESLint/Prettier, pnpm; Supabase CLI running locally; `.env.example`, `README.md`, `CLAUDE.md`; GitHub repo and CI (lint, typecheck, unit tests, pgTAP, build).
 
 **Done when:** a fresh clone runs locally from the README; CI is green on an empty app.
 
-## Phase 1 — Foundation
+## Phase 1 — Foundation ✅ (2026-11-28)
 
 Schema for profiles, households, members, invites; invite trigger; RLS helpers. Google sign-in, sign-out, "not invited" page. Design tokens, Poppins, app shell (tab bar, sidebar, sticky header), visibility badge, empty / loading / error patterns. (Quick-add moves to phase 3, D40.) Settings: household members, invite by email, remove member. PWA manifest and placeholder icon.
 
