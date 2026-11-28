@@ -1,0 +1,65 @@
+# Security and privacy
+
+Status: **Approved** (2026-11-28).
+
+## Authentication
+
+- Supabase Auth with Google (OpenID Connect) only. No passwords stored by DoneDone.
+- Sessions are Supabase's secure, HTTP-only cookies via `@supabase/ssr`, refreshed in middleware. Sign-out clears the session on the device.
+- Google sign-in button uses Google's official brand assets.
+
+## Authorization: who gets in
+
+1. An admin invites an email address (`household_invites`).
+2. A Postgres trigger on new auth users rejects any email without a pending invite, so uninvited Google accounts never get an account.
+3. Even if a user existed without a membership, RLS returns no household data to them. The app shows a "not invited" page.
+
+Removing a member deletes their membership; their private records become inaccessible to everyone, including admins. What happens to their shared records (keep, reassign) is decided when removal is implemented.
+
+## Authorization: who sees what
+
+Enforced in Postgres RLS; the UI only reflects it.
+
+| Record                                 | Read              | Edit              | Delete / change visibility |
+| -------------------------------------- | ----------------- | ----------------- | -------------------------- |
+| Private list or recipe (and its items) | Owner             | Owner             | Owner                      |
+| Shared list or recipe (and its items)  | Household members | Household members | Owner or admin             |
+| Meal plan entry                        | Household members | Household members | Household members          |
+| Household, members                     | Household members | Admin             | Admin                      |
+| Invites                                | Admin             | Admin             | Admin                      |
+
+- Admins have no special read access to private records.
+- Membership checks use a `SECURITY DEFINER` helper (`is_household_member`, `is_household_admin`) to avoid recursive policies.
+- Triggers block changing `owner_id` and allow only the owner to change `visibility`.
+- Storage policies on `recipe-photos` follow the recipe's visibility.
+- Realtime subscriptions respect the same RLS policies.
+
+## Where private data could leak, and how it's prevented
+
+| Surface                        | Protection                                                            |
+| ------------------------------ | --------------------------------------------------------------------- |
+| Search, Home, lists of recipes | Same RLS-filtered queries; no separate search index.                  |
+| Realtime                       | RLS applied to change events; only the shopping list subscribes.      |
+| Caching                        | Authenticated routes are dynamic; no shared or service-worker caches. |
+| Photos                         | Private bucket, signed URLs, policies mirror the recipe.              |
+| Exports and backups            | Backups are encrypted; no in-app export in v1.                        |
+| Logs                           | No record contents in application logs.                               |
+
+## Tests
+
+pgTAP tests (run in CI against local Supabase) cover, at minimum:
+
+- An unauthenticated user and a signed-in non-member see nothing.
+- Member B cannot read, find, update or delete member A's private lists, items, recipes, ingredients, ratings or photos — including an admin as member B.
+- A member cannot change another member's record visibility or owner.
+- Only owner or admin can delete a shared list or recipe.
+- Invite trigger rejects uninvited emails and accepts invited ones.
+
+Playwright repeats the key cases through the UI with two test users.
+
+## Other
+
+- Server Actions validate all input with Zod; IDs are never trusted to imply access (RLS decides).
+- Recipe URL import blocks private network addresses, limits time and size, and only reads JSON-LD.
+- Secrets live in environment variables; `.env.example` documents them. The service-role key is never used by the deployed app.
+- Security headers (CSP, frame-ancestors, referrer policy) set in Next.js config.

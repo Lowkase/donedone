@@ -1,0 +1,68 @@
+# Requirements — v1
+
+Status: **Approved** (2026-11-28). Rationale for each point is in [decisions.md](decisions.md); build order is in [roadmap.md](roadmap.md).
+
+## Household and access
+
+- Google sign-in only. Access is invite-only: an admin invites an email address; only that Google account can create an account. (D4, D24)
+- One household to start; nothing hardcoded to specific users or IDs.
+- Roles: **admin** (invite and remove members, delete any shared container) and **member**.
+- Every list and recipe has an owner and is **private** (owner only; admins cannot see it) or **shared** (all members). (D2, D5)
+- Shared records: any member can edit them and their items. Deleting a whole shared list or recipe, or making it private, is limited to its owner or an admin. Deleted lists and recipes stay in a 30-day trash. (D11)
+- Defaults: recipes, shopping list and inventories start shared; checklists start private. (D12)
+
+## Lists
+
+One system, three kinds (D19):
+
+| Kind                             | Items                                           | Actions                                                                                                                                   |
+| -------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Checklist                        | name, done, optional note                       | add, tick, edit, reorder, delete; clear ticked                                                                                            |
+| Inventory (freezer, fridge, any) | name, optional amount                           | add, remove ("used it"), "add to shopping list"; **paste a list** to replace contents with a preview of added / removed / unchanged (D13) |
+| Shopping                         | name, optional amount, optional store tag, done | see Shopping                                                                                                                              |
+
+- Create, rename, delete lists; choose private/shared.
+- Pin lists to Home (per person).
+- No assignment, due dates, recurrence, subtasks or priorities in v1. (D17)
+
+## Shopping
+
+- One shared shopping list for the household, across all stores. (D15)
+- Quick add from anywhere in the app (name, then optional amount and store).
+- Optional store tag per item; filter by store for midweek trips. Flat list, no aisle grouping. (D20)
+- Tick items while shopping; "clear ticked" afterwards.
+- Changes appear live on other members' phones. (D25)
+
+## Recipes
+
+- Create, edit, delete. Fields: title, photo, description, servings, prep time, cook time, ingredients (quantity, unit, name, note), steps, tags, source URL.
+- Scale ingredient quantities by servings (where a quantity was parsed).
+- Import from a URL using the site's schema.org recipe data; review before saving. (D8)
+- Search by title, ingredient and tag; filter by tag, "Family favourite" and "To try".
+- Ratings: each member gives 1–5 stars. "To try" = no ratings yet. "Family favourite" = at least two ratings, all 4 stars or more. (D16)
+- One-time import of the ~100 binder recipes, prepared during development from photos and reviewed before loading. (D9)
+- Units kept as written (metric and imperial). (D10)
+
+## Meal plan
+
+- Weekly view, Sunday to Saturday, one dinner per day. (D21, D29)
+- A dinner is a recipe or free text ("Leftovers", "Takeout"), with an optional note.
+- Move between weeks; copy is not required in v1.
+- "Add ingredients to shopping list": show the recipe's ingredients, tick the ones needed, add them. (D30)
+- Always shared with the household. (D35)
+
+## Home
+
+- This week's dinners, shopping list count with a shortcut, pinned lists, a few "To try" recipes.
+
+## Platform and experience
+
+- Responsive, mobile-first; bottom tab bar on phones (Home · Shopping · Meals · Recipes · Lists), sidebar on tablet and desktop. (D22)
+- Installable PWA, no offline mode, no caching of private data. (D28)
+- Light mode only. (D27)
+- WCAG 2.2 AA.
+- Canadian English.
+
+## Not in v1
+
+In-app AI, calendar, reminders and notifications, offline use, aisle grouping, assignment and due dates, inventory dates and thresholds, dark mode, sharing with specific members only. Future modules are listed in [future-modules.md](future-modules.md).
