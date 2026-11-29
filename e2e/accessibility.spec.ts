@@ -35,6 +35,7 @@ test("home and settings", async ({ page }) => {
   await signIn(page, "admin");
   await expectAccessible(page, "home");
   await visit(page, "/settings");
+  await expect(page.getByRole("heading", { name: "Members" })).toBeVisible();
   await expectAccessible(page, "settings");
 });
 
