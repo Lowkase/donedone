@@ -23,12 +23,20 @@ export function localAdminClient() {
 
 /**
  * Deletes what the test accounts created, so they don't clutter the local app:
- * their lists (never the household shopping list, which others share), their
+ * their lists (never the household shopping list, which others share), recipes and photos, their
  * items on shared lists, and stores named "E2E …".
  */
 export async function removeTestData(admin: SupabaseClient, userIds: string[]) {
   if (!userIds.length) return;
   await admin.from("lists").delete().in("owner_id", userIds).neq("kind", "shopping");
+  const { data: recipes } = await admin
+    .from("recipes")
+    .select("photo_path")
+    .in("owner_id", userIds)
+    .not("photo_path", "is", null);
+  const photos = (recipes ?? []).map((r) => r.photo_path as string);
+  if (photos.length) await admin.storage.from("recipe-photos").remove(photos);
+  await admin.from("recipes").delete().in("owner_id", userIds);
   await admin.from("list_items").delete().in("created_by", userIds);
   await admin.from("stores").delete().like("name", "E2E %");
 }

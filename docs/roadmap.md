@@ -26,7 +26,7 @@ Household shopping list, store tags and store filter, quick add from anywhere, t
 
 **Done when:** an item added on one phone appears on the other within seconds without refreshing; adding an item from Home takes two taps plus typing.
 
-## Phase 4 — Recipes
+## Phase 4 — Recipes ✅ (2026-11-29, binder recipes pending photos)
 
 Recipe CRUD, ingredients and steps, photos (compressed upload, private bucket), tags, search and filters, ratings with "To try" and "Family favourite", serving scaling, URL import with review, binder import script.
 

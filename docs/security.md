@@ -36,7 +36,7 @@ Enforced in Postgres RLS; the UI only reflects it.
 - Membership checks use a `SECURITY DEFINER` helper (`is_household_member`, `is_household_admin`) to avoid recursive policies.
 - Triggers block changing `owner_id`, `household_id` and `kind`, allow only the owner to change `visibility`, and allow only the owner (or an admin, for shared lists) to move a list to or from the trash.
 - Items of a list in the trash can be read but not changed. Lists stay in the trash 30 days; a daily `pg_cron` job (`private.purge_trash`) deletes older ones.
-- Storage policies on `recipe-photos` follow the recipe's visibility.
+- Storage policies on `recipe-photos` follow the recipe's visibility: photos live at `{household_id}/{recipe_id}/…`, and only people who can see (or edit) that recipe can read (or add) its photos. The bucket is private, 5 MB, images only.
 - Realtime subscriptions respect the same RLS policies.
 
 ## Where private data could leak, and how it's prevented
@@ -65,7 +65,7 @@ Playwright repeats the key cases through the UI with two test users.
 ## Other
 
 - Server Actions validate all input with Zod; IDs are never trusted to imply access (RLS decides).
-- Recipe URL import blocks private network addresses, limits time and size, and only reads JSON-LD.
+- Recipe URL import only fetches public http(s) pages: it resolves the host and refuses loopback, private, link-local and other internal addresses (checked again on every redirect, at most 3), times out after 8 seconds, refuses non-HTML and pages over 3 MB, and only reads JSON-LD. Imported text is reviewed in the form before saving.
 - Secrets live in environment variables; `.env.example` documents them. The service-role key is never used by the deployed app.
 - Environment files are protected three ways: `.gitignore` excludes every `.env*` file except `.env.example`; CI fails if any other `.env` file is ever committed; and `.claude/settings.json` denies Claude reading or editing `.env` files and force-adding ignored files to git.
 - Security headers (CSP, frame-ancestors, referrer policy) set in Next.js config.

@@ -327,6 +327,171 @@ export type Database = {
         };
         Relationships: [];
       };
+      recipe_ingredients: {
+        Row: {
+          id: string;
+          name: string;
+          note: string | null;
+          original_text: string;
+          position: number;
+          quantity: number | null;
+          recipe_id: string;
+          section: string | null;
+          unit: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          name: string;
+          note?: string | null;
+          original_text: string;
+          position?: number;
+          quantity?: number | null;
+          recipe_id: string;
+          section?: string | null;
+          unit?: string | null;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          note?: string | null;
+          original_text?: string;
+          position?: number;
+          quantity?: number | null;
+          recipe_id?: string;
+          section?: string | null;
+          unit?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recipe_ratings: {
+        Row: {
+          recipe_id: string;
+          stars: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          recipe_id: string;
+          stars: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          recipe_id?: string;
+          stars?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ratings_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipe_ratings_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recipes: {
+        Row: {
+          cook_minutes: number | null;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_by: string | null;
+          description: string | null;
+          household_id: string;
+          id: string;
+          owner_id: string;
+          photo_path: string | null;
+          prep_minutes: number | null;
+          servings: number | null;
+          source_url: string | null;
+          steps: string[];
+          tags: string[];
+          title: string;
+          updated_at: string;
+          visibility: Database["public"]["Enums"]["visibility"];
+        };
+        ComputedFields: never;
+        Insert: {
+          cook_minutes?: number | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_by?: string | null;
+          description?: string | null;
+          household_id: string;
+          id?: string;
+          owner_id: string;
+          photo_path?: string | null;
+          prep_minutes?: number | null;
+          servings?: number | null;
+          source_url?: string | null;
+          steps?: string[];
+          tags?: string[];
+          title: string;
+          updated_at?: string;
+          visibility?: Database["public"]["Enums"]["visibility"];
+        };
+        Update: {
+          cook_minutes?: number | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_by?: string | null;
+          description?: string | null;
+          household_id?: string;
+          id?: string;
+          owner_id?: string;
+          photo_path?: string | null;
+          prep_minutes?: number | null;
+          servings?: number | null;
+          source_url?: string | null;
+          steps?: string[];
+          tags?: string[];
+          title?: string;
+          updated_at?: string;
+          visibility?: Database["public"]["Enums"]["visibility"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipes_deleted_by_fkey";
+            columns: ["deleted_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipes_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipes_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       stores: {
         Row: {
           created_at: string;
@@ -368,6 +533,7 @@ export type Database = {
         Returns: undefined;
       };
       get_shopping_list: { Args: Record<PropertyKey, never>; Returns: string };
+      save_recipe: { Args: { ingredients: Json; recipe: Json }; Returns: string };
     };
     Enums: {
       household_role: "admin" | "member";

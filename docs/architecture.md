@@ -63,6 +63,10 @@ Modules depend on shared infrastructure (`lib`, `components`), not on each other
 
 Server Action fetches the URL (http/https only, private network addresses blocked, timeout and size limit), extracts the schema.org `Recipe` JSON-LD, and parses ingredient lines into quantity / unit / name where possible (keeping the original text otherwise). The result opens in the recipe form for review before saving.
 
+## Scripts
+
+One-off tools in `scripts/` run with Node's built-in TypeScript support (the package is an ES module; `allowImportingTsExtensions` lets scripts import app modules such as the ingredient parser). `scripts/import-recipes.ts` loads reviewed recipes (D54).
+
 ## Inventory paste import
 
 Pasted text is split into lines and cleaned (bullets, numbering, blank lines removed). Lines are compared with the current list by normalized name (case, whitespace, simple plurals) to produce added / removed / unchanged. Nothing is saved until confirmed.

@@ -33,3 +33,8 @@ export async function addWithBar(page: Page, text: string) {
   await input.fill(text);
   await input.press("Enter");
 }
+
+/** Waits until the page's streamed section is interactive (see SectionReady). */
+export async function waitForSection(page: Page) {
+  await page.locator("[data-section-ready][data-ready]").waitFor({ state: "attached" });
+}
