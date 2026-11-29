@@ -11,7 +11,7 @@ import { idle } from "@/lib/action-result";
 import { useActionToast } from "@/lib/use-action-toast";
 
 import { createList } from "../actions";
-import { DEFAULT_VISIBILITY, type ListKind, type Visibility } from "../schemas";
+import { DEFAULT_VISIBILITY, type CreatableListKind, type Visibility } from "../schemas";
 import { ChoiceGroup } from "./choice-group";
 import { KIND } from "./kind";
 
@@ -32,7 +32,7 @@ export function NewListButton() {
 
 function NewListForm() {
   const [state, action, pending] = useActionState(createList, idle);
-  const [kind, setKind] = useState<ListKind>("checklist");
+  const [kind, setKind] = useState<CreatableListKind>("checklist");
   const [visibility, setVisibility] = useState<Visibility>(DEFAULT_VISIBILITY.checklist);
   const [visibilityTouched, setVisibilityTouched] = useState(false);
   useActionToast(state);

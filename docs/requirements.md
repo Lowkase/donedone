@@ -28,8 +28,8 @@ One system, three kinds (D19):
 ## Shopping
 
 - One shared shopping list for the household, across all stores. (D15)
-- Quick add from anywhere in the app (name, then optional amount and store).
-- Optional store tag per item; filter by store for midweek trips. Flat list, no aisle grouping. (D20)
+- Quick add from anywhere in the app (name, then optional amount and store): floating button on phones, sidebar button on larger screens (D50).
+- Optional store tag per item, created on the spot; filter by store for midweek trips, and items added while filtered get that store. Flat list, no aisle grouping. (D20, D47, D48)
 - Tick items while shopping; "clear ticked" afterwards.
 - Changes appear live on other members' phones. (D25)
 

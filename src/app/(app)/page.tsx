@@ -1,4 +1,4 @@
-import { Pin } from "lucide-react";
+import { Pin, ShoppingCart } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -9,6 +9,7 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import { VisibilityBadge } from "@/components/visibility-badge";
 import { KIND } from "@/features/lists/components/kind";
 import { getPinnedLists, type PinnedList } from "@/features/lists/queries";
+import { getShoppingSummary } from "@/features/shopping/queries";
 import { getCurrentMember } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Home" };
@@ -22,12 +23,32 @@ export default function HomePage() {
 }
 
 async function Home() {
-  const [member, pinned] = await Promise.all([getCurrentMember(), getPinnedLists()]);
+  const [member, pinned, shopping] = await Promise.all([
+    getCurrentMember(),
+    getPinnedLists(),
+    getShoppingSummary(),
+  ]);
   const firstName = member.displayName.split(/\s+/)[0];
 
   return (
     <>
       <PageHeader eyebrow={member.householdName} title={`Hi, ${firstName}`} />
+      <Link
+        href="/shopping"
+        className="mb-6 flex items-center gap-4 rounded-xl border bg-card p-4 shadow-xs transition-colors hover:border-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue">
+          <ShoppingCart aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Shopping list</span>
+          <span className="block truncate text-sm text-muted-foreground">
+            {shopping.open === 0
+              ? "Nothing to buy"
+              : `${shopping.open} to get · ${shopping.preview.join(", ")}`}
+          </span>
+        </span>
+      </Link>
       {pinned.length ? (
         <section aria-labelledby="pinned-heading" className="space-y-2">
           <h2 id="pinned-heading" className="text-sm font-semibold text-muted-foreground">
@@ -45,7 +66,7 @@ async function Home() {
         <EmptyState
           icon={Pin}
           title="Pin the lists you use most"
-          description="Open a list, then choose Pin to Home from its menu. This week’s dinners and the shopping list will show up here too."
+          description="Open a list, then choose Pin to Home from its menu. This week’s dinners will show up here too."
         />
       )}
     </>

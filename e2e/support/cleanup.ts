@@ -21,9 +21,16 @@ export function localAdminClient() {
   });
 }
 
-/** Deletes lists the test accounts created, so they don't clutter the local app. */
+/**
+ * Deletes what the test accounts created, so they don't clutter the local app:
+ * their lists (never the household shopping list, which others share), their
+ * items on shared lists, and stores named "E2E …".
+ */
 export async function removeTestData(admin: SupabaseClient, userIds: string[]) {
-  if (userIds.length) await admin.from("lists").delete().in("owner_id", userIds);
+  if (!userIds.length) return;
+  await admin.from("lists").delete().in("owner_id", userIds).neq("kind", "shopping");
+  await admin.from("list_items").delete().in("created_by", userIds);
+  await admin.from("stores").delete().like("name", "E2E %");
 }
 
 export async function testAccountIds(admin: SupabaseClient) {

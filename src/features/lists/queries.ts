@@ -1,6 +1,6 @@
 import "server-only";
 
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { getCurrentMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -25,7 +25,14 @@ export type ListItem = {
   note: string | null;
   done: boolean;
   position: number;
+  storeId: string | null;
 };
+
+type ItemRow = Omit<ListItem, "storeId"> & { store_id: string | null };
+export const toItem = ({ store_id, ...rest }: ItemRow): ListItem => ({
+  ...rest,
+  storeId: store_id,
+});
 
 export type ListDetail = {
   id: string;
@@ -51,6 +58,7 @@ export async function getLists(): Promise<ListSummary[]> {
       .from("lists")
       .select("id, name, kind, visibility, owner_id, list_items(done)")
       .eq("household_id", member.householdId)
+      .neq("kind", "shopping")
       .is("deleted_at", null)
       .order("name"),
     supabase.from("list_pins").select("list_id").eq("user_id", member.userId),
@@ -77,7 +85,7 @@ export async function getList(listId: string): Promise<ListDetail> {
     supabase
       .from("lists")
       .select(
-        "id, name, kind, visibility, owner_id, deleted_at, owner:profiles!lists_owner_id_fkey(display_name), list_items(id, name, amount, note, done, position)",
+        "id, name, kind, visibility, owner_id, deleted_at, owner:profiles!lists_owner_id_fkey(display_name), list_items(id, name, amount, note, done, position, store_id)",
       )
       .eq("id", listId)
       .maybeSingle(),
@@ -90,13 +98,16 @@ export async function getList(listId: string): Promise<ListDetail> {
   ]);
   // Missing, private to someone else, or in the trash: all look the same.
   if (!list || list.deleted_at) notFound();
+  if (list.kind === "shopping") redirect("/shopping");
 
   const isOwner = list.owner_id === member.userId;
-  const items = [...list.list_items].sort((a, b) =>
-    list.kind === "inventory"
-      ? a.name.localeCompare(b.name, "en-CA", { sensitivity: "base" })
-      : a.position - b.position,
-  );
+  const items = list.list_items
+    .map(toItem)
+    .sort((a, b) =>
+      list.kind === "inventory"
+        ? a.name.localeCompare(b.name, "en-CA", { sensitivity: "base" })
+        : a.position - b.position,
+    );
 
   return {
     id: list.id,

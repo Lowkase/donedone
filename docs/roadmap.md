@@ -20,7 +20,7 @@ Lists and items, private / shared, create / rename / delete with 30-day trash, r
 
 **Done when:** pgTAP proves private lists and items are invisible to other members, admins included; the freezer can be replaced by a pasted ChatGPT list in under a minute on a phone.
 
-## Phase 3 — Shopping
+## Phase 3 — Shopping ✅ (2026-11-29)
 
 Household shopping list, store tags and store filter, quick add from anywhere, tick and clear, live updates between two phones, "add to shopping list" from inventory.
 

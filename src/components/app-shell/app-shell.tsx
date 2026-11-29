@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
+import { QuickAdd } from "@/features/shopping/components/quick-add";
+
 import { Logo, LogoMark } from "./logo";
 import { SidebarNav, SidebarNavLinks } from "./sidebar-nav";
 import { TabBar, TabBarLinks } from "./tab-bar";
@@ -33,6 +35,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Suspense fallback={<SidebarNavLinks pathname={null} />}>
           <SidebarNav />
         </Suspense>
+        <div className="mt-4">
+          <Suspense>
+            <QuickAdd variant="sidebar" />
+          </Suspense>
+        </div>
         <div className="mt-auto">
           <Suspense fallback={<UserMenuSkeleton showName />}>
             <UserMenu showName />
@@ -57,12 +64,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-[calc(var(--tab-bar-height)+var(--safe-bottom)+1.5rem)] outline-none sm:px-6 md:pb-10 lg:px-8 lg:pt-10"
+          className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-[calc(var(--tab-bar-height)+var(--safe-bottom)+5.5rem)] outline-none sm:px-6 md:pb-10 lg:px-8 lg:pt-10"
         >
           {children}
         </main>
       </div>
 
+      <Suspense>
+        <QuickAdd variant="fab" />
+      </Suspense>
       <Suspense fallback={<TabBarLinks pathname={null} />}>
         <TabBar />
       </Suspense>

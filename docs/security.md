@@ -26,6 +26,8 @@ Enforced in Postgres RLS; the UI only reflects it.
 | -------------------------------------- | ----------------- | ----------------- | ---------------------------------------------- |
 | Private list or recipe (and its items) | Owner             | Owner             | Owner                                          |
 | Shared list or recipe (and its items)  | Household members | Household members | Trash: owner or admin. Visibility: owner (D41) |
+| Shopping list (D46)                    | Household members | Household members | Never private, never trashed                   |
+| Stores                                 | Household members | Household members | Household members                              |
 | Meal plan entry                        | Household members | Household members | Household members                              |
 | Household, members                     | Household members | Admin             | Admin                                          |
 | Invites                                | Admin             | Admin             | Admin                                          |
@@ -39,14 +41,14 @@ Enforced in Postgres RLS; the UI only reflects it.
 
 ## Where private data could leak, and how it's prevented
 
-| Surface                        | Protection                                                            |
-| ------------------------------ | --------------------------------------------------------------------- |
-| Search, Home, lists of recipes | Same RLS-filtered queries; no separate search index.                  |
-| Realtime                       | RLS applied to change events; only the shopping list subscribes.      |
-| Caching                        | Authenticated routes are dynamic; no shared or service-worker caches. |
-| Photos                         | Private bucket, signed URLs, policies mirror the recipe.              |
-| Exports and backups            | Backups are encrypted; no in-app export in v1.                        |
-| Logs                           | No record contents in application logs.                               |
+| Surface                        | Protection                                                                                                                                                             |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search, Home, lists of recipes | Same RLS-filtered queries; no separate search index.                                                                                                                   |
+| Realtime                       | RLS applied to insert and update events; only the shopping list subscribes. Delete events carry only the deleted item's id and the screen ignores ids it doesn't show. |
+| Caching                        | Authenticated routes are dynamic; no shared or service-worker caches.                                                                                                  |
+| Photos                         | Private bucket, signed URLs, policies mirror the recipe.                                                                                                               |
+| Exports and backups            | Backups are encrypted; no in-app export in v1.                                                                                                                         |
+| Logs                           | No record contents in application logs.                                                                                                                                |
 
 ## Tests
 

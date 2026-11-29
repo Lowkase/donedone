@@ -140,7 +140,7 @@ export async function setPinned(listId: string, pinned: boolean): Promise<Action
 
 export async function addItem(
   listId: string,
-  fields: { name: string; amount?: string | null; note?: string | null },
+  fields: { name: string; amount?: string | null; note?: string | null; storeId?: string | null },
 ): Promise<ActionResult> {
   const member = await getCurrentMember();
   const parsed = itemFieldsSchema.safeParse(fields);
@@ -160,6 +160,7 @@ export async function addItem(
     name: parsed.data.name,
     amount: parsed.data.amount ?? null,
     note: parsed.data.note ?? null,
+    store_id: parsed.data.storeId ?? null,
     position: (last?.position ?? 0) + 1,
     created_by: member.userId,
   });
@@ -170,7 +171,7 @@ export async function addItem(
 
 export async function updateItem(
   itemId: string,
-  fields: { name: string; amount?: string | null; note?: string | null },
+  fields: { name: string; amount?: string | null; note?: string | null; storeId?: string | null },
 ): Promise<ActionResult> {
   await getCurrentMember();
   const parsed = itemFieldsSchema.safeParse(fields);
@@ -184,6 +185,7 @@ export async function updateItem(
       name: parsed.data.name,
       amount: parsed.data.amount ?? null,
       note: parsed.data.note ?? null,
+      ...(parsed.data.storeId !== undefined ? { store_id: parsed.data.storeId } : {}),
     })
     .eq("id", itemId)
     .select("id");

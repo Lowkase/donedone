@@ -147,6 +147,7 @@ export type Database = {
           name: string;
           note: string | null;
           position: number;
+          store_id: string | null;
           updated_at: string;
         };
         ComputedFields: never;
@@ -161,6 +162,7 @@ export type Database = {
           name: string;
           note?: string | null;
           position?: number;
+          store_id?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -174,6 +176,7 @@ export type Database = {
           name?: string;
           note?: string | null;
           position?: number;
+          store_id?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -189,6 +192,13 @@ export type Database = {
             columns: ["list_id"];
             isOneToOne: false;
             referencedRelation: "lists";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "list_items_store_id_fkey";
+            columns: ["store_id"];
+            isOneToOne: false;
+            referencedRelation: "stores";
             referencedColumns: ["id"];
           },
         ];
@@ -317,6 +327,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      stores: {
+        Row: {
+          created_at: string;
+          household_id: string;
+          id: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          household_id: string;
+          id?: string;
+          name: string;
+        };
+        Update: {
+          created_at?: string;
+          household_id?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "stores_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -327,10 +367,11 @@ export type Database = {
         Args: { additions: Json; amount_updates: Json; remove_ids: string[]; target_list: string };
         Returns: undefined;
       };
+      get_shopping_list: { Args: Record<PropertyKey, never>; Returns: string };
     };
     Enums: {
       household_role: "admin" | "member";
-      list_kind: "checklist" | "inventory";
+      list_kind: "checklist" | "inventory" | "shopping";
       visibility: "private" | "shared";
     };
     CompositeTypes: {
@@ -447,7 +488,7 @@ export const Constants = {
   public: {
     Enums: {
       household_role: ["admin", "member"],
-      list_kind: ["checklist", "inventory"],
+      list_kind: ["checklist", "inventory", "shopping"],
       visibility: ["private", "shared"],
     },
   },

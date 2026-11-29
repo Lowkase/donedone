@@ -9,19 +9,25 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
+import { StorePicker } from "@/features/shopping/components/store-picker";
+import type { Store } from "@/features/shopping/queries";
+
 import type { ListItem } from "../queries";
 
-type Fields = Pick<ListItem, "name" | "amount" | "note">;
+type Fields = Pick<ListItem, "name" | "amount" | "note"> & { storeId?: string | null };
 
 export function ItemEditor({
   item,
   showAmount,
+  stores,
   onClose,
   onSave,
   onDelete,
 }: {
   item: ListItem | null;
   showAmount: boolean;
+  /** Shopping items: show the store picker. */
+  stores?: Store[];
   onClose: () => void;
   onSave: (item: ListItem, fields: Fields) => void;
   onDelete: (item: ListItem) => void;
@@ -37,6 +43,7 @@ export function ItemEditor({
           key={item.id}
           item={item}
           showAmount={showAmount}
+          stores={stores}
           onSave={(fields) => {
             onSave(item, fields);
             onClose();
@@ -54,23 +61,33 @@ export function ItemEditor({
 function EditorForm({
   item,
   showAmount,
+  stores,
   onSave,
   onDelete,
 }: {
   item: ListItem;
   showAmount: boolean;
+  stores?: Store[];
   onSave: (fields: Fields) => void;
   onDelete: () => void;
 }) {
   const [name, setName] = useState(item.name);
   const [amount, setAmount] = useState(item.amount ?? "");
   const [note, setNote] = useState(item.note ?? "");
+  const [storeId, setStoreId] = useState(item.storeId);
+  const [storeOptions, setStoreOptions] = useState(stores ?? []);
+
   const [error, setError] = useState<string>();
 
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!name.trim()) return setError("Enter an item");
-    onSave({ name: name.trim(), amount: amount.trim() || null, note: note.trim() || null });
+    onSave({
+      name: name.trim(),
+      amount: amount.trim() || null,
+      note: note.trim() || null,
+      ...(stores ? { storeId } : {}),
+    });
   }
 
   return (
@@ -101,6 +118,17 @@ function EditorForm({
             />
           )}
         </FormField>
+      ) : null}
+      {stores ? (
+        <StorePicker
+          id="itemStore"
+          stores={storeOptions}
+          value={storeId}
+          onChange={(next, options) => {
+            setStoreId(next);
+            setStoreOptions(options);
+          }}
+        />
       ) : null}
       <FormField id="itemNote" label="Note">
         {(props) => (

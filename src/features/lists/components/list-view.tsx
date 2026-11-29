@@ -17,17 +17,14 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { CircleMinus, GripVertical, Plus } from "lucide-react";
-import { startTransition, useOptimistic, useRef, useState, type FormEvent } from "react";
+import { CircleMinus, GripVertical, ShoppingCart } from "lucide-react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { VisibilityBadge } from "@/components/visibility-badge";
-import type { ActionResult } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
 
 import {
@@ -38,60 +35,28 @@ import {
   setItemDone,
   updateItem,
 } from "../actions";
+import { addToShoppingList } from "@/features/shopping/actions";
+
 import { parsePastedList } from "../paste-import";
 import type { ListDetail, ListItem } from "../queries";
 import { ItemEditor } from "./item-editor";
+import { AddItemBar, isTemp, ItemText, TickBox, useListMutations } from "./item-parts";
 import { KIND } from "./kind";
 import { ListMenu } from "./list-menu";
 import { PasteImportButton } from "./paste-import";
 
-type Op =
-  | { type: "add"; item: ListItem }
-  | { type: "done"; id: string; done: boolean }
-  | { type: "remove"; id: string }
-  | { type: "update"; id: string; fields: Pick<ListItem, "name" | "amount" | "note"> }
-  | { type: "reorder"; ids: string[] }
-  | { type: "clearDone" };
-
-function reduce(items: ListItem[], op: Op): ListItem[] {
-  switch (op.type) {
-    case "add":
-      return [...items, op.item];
-    case "done":
-      return items.map((i) => (i.id === op.id ? { ...i, done: op.done } : i));
-    case "remove":
-      return items.filter((i) => i.id !== op.id);
-    case "update":
-      return items.map((i) => (i.id === op.id ? { ...i, ...op.fields } : i));
-    case "reorder": {
-      const order = new Map(op.ids.map((id, index) => [id, index]));
-      return items.map((i) => (order.has(i.id) ? { ...i, position: order.get(i.id)! + 1 } : i));
-    }
-    case "clearDone":
-      return items.filter((i) => !i.done);
-  }
-}
-
-const isTemp = (id: string) => id.startsWith("temp-");
-
-/** Runs a change optimistically; the server's refresh replaces it with the truth. */
-function useListMutations(initial: ListItem[]) {
-  const [items, apply] = useOptimistic(initial, reduce);
-
-  function run(op: Op, action: () => Promise<ActionResult>, onDone?: (r: ActionResult) => void) {
-    startTransition(async () => {
-      apply(op);
-      const result = await action();
-      if (!result.ok) toast.error(result.message ?? "That didn’t save. Try again.");
-      onDone?.(result);
-    });
-  }
-  return { items, run };
-}
-
 export function ListView({ list }: { list: ListDetail }) {
   const { items, run } = useListMutations(list.items);
   const [editing, setEditing] = useState<ListItem | null>(null);
+  const [addingToShopping, startAddingToShopping] = useTransition();
+
+  function addToShopping(item: ListItem) {
+    startAddingToShopping(async () => {
+      const result = await addToShoppingList({ name: item.name });
+      if (result.ok) toast.success(result.message);
+      else toast.error(result.message ?? "That didn’t save. Try again.");
+    });
+  }
   const kind = KIND[list.kind];
   const isInventory = list.kind === "inventory";
 
@@ -103,7 +68,12 @@ export function ListView({ list }: { list: ListDetail }) {
 
   function add(text: string) {
     const parsed = isInventory ? parsePastedList(text)[0] : undefined;
-    const fields = { name: parsed?.name ?? text, amount: parsed?.amount ?? null, note: null };
+    const fields = {
+      name: parsed?.name ?? text,
+      amount: parsed?.amount ?? null,
+      note: null,
+      storeId: null,
+    };
     const position = Math.max(0, ...items.map((i) => i.position)) + 1;
     run(
       {
@@ -178,6 +148,16 @@ export function ListView({ list }: { list: ListDetail }) {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label={`Add ${item.name} to the shopping list`}
+                  disabled={addingToShopping}
+                  onClick={() => addToShopping(item)}
+                  className="text-muted-foreground hover:text-blue"
+                >
+                  <ShoppingCart aria-hidden="true" strokeWidth={1.75} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   aria-label={`Used up ${item.name}`}
                   disabled={isTemp(item.id)}
                   onClick={() => usedUp(item)}
@@ -242,79 +222,6 @@ export function ListView({ list }: { list: ListDetail }) {
         onDelete={(item) => run({ type: "remove", id: item.id }, () => deleteItem(item.id))}
       />
     </>
-  );
-}
-
-function AddItemBar({
-  placeholder,
-  onAdd,
-}: {
-  placeholder: string;
-  onAdd: (text: string) => void;
-}) {
-  const [value, setValue] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    const text = value.trim();
-    if (!text) return;
-    onAdd(text);
-    setValue("");
-    inputRef.current?.focus();
-  }
-
-  return (
-    <form onSubmit={submit} className="flex gap-2">
-      <label htmlFor="add-item" className="sr-only">
-        {placeholder}
-      </label>
-      <Input
-        ref={inputRef}
-        id="add-item"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        placeholder={placeholder}
-        autoComplete="off"
-        enterKeyHint="done"
-        maxLength={200}
-      />
-      <Button type="submit" size="icon" aria-label="Add item" disabled={!value.trim()}>
-        <Plus aria-hidden="true" />
-      </Button>
-    </form>
-  );
-}
-
-function ItemText({ item, onEdit }: { item: ListItem; onEdit: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onEdit}
-      className="flex min-h-12 min-w-0 flex-1 flex-col justify-center py-2 text-left focus-visible:rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-    >
-      <span className={cn("break-words", item.done && "text-muted-foreground line-through")}>
-        {item.name}
-        {item.amount ? " " : null}
-        {item.amount ? (
-          <span className="ml-1 text-sm text-muted-foreground no-underline">{item.amount}</span>
-        ) : null}
-      </span>
-      {item.note ? <span className="text-sm text-muted-foreground">{item.note}</span> : null}
-    </button>
-  );
-}
-
-function TickBox({ item, onChange }: { item: ListItem; onChange: (checked: boolean) => void }) {
-  return (
-    <span className="flex size-11 shrink-0 items-center justify-center">
-      <Checkbox
-        checked={item.done}
-        disabled={isTemp(item.id)}
-        onCheckedChange={(checked) => onChange(checked === true)}
-        aria-label={item.done ? `Untick ${item.name}` : `Tick ${item.name}`}
-      />
-    </span>
   );
 }
 

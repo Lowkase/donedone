@@ -1,21 +1,21 @@
-import { ShoppingCart } from "lucide-react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { EmptyState } from "@/components/empty-state";
-import { PageHeader } from "@/components/page-header";
+import { PageSkeleton } from "@/components/page-skeleton";
+import { ShoppingView } from "@/features/shopping/components/shopping-view";
+import { getShopping } from "@/features/shopping/queries";
 
 export const metadata: Metadata = { title: "Shopping" };
 
 export default function ShoppingPage() {
   return (
-    <>
-      <PageHeader title="Shopping" />
-      <EmptyState
-        icon={ShoppingCart}
-        accent="blue"
-        title="Your shopping list"
-        description="One list for every store, shared with the household."
-      />
-    </>
+    <Suspense fallback={<PageSkeleton />}>
+      <ShoppingList />
+    </Suspense>
   );
+}
+
+async function ShoppingList() {
+  const shopping = await getShopping();
+  return <ShoppingView shopping={shopping} />;
 }

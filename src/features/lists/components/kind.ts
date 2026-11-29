@@ -1,4 +1,4 @@
-import { ListChecks, Refrigerator, type LucideIcon } from "lucide-react";
+import { ListChecks, Refrigerator, ShoppingCart, type LucideIcon } from "lucide-react";
 
 import type { ListKind } from "../schemas";
 
@@ -9,4 +9,5 @@ export const KIND: Record<ListKind, { label: string; icon: LucideIcon; addPlaceh
     icon: Refrigerator,
     addPlaceholder: "Add an item, like 2 bags peas",
   },
+  shopping: { label: "Shopping", icon: ShoppingCart, addPlaceholder: "Add an item, like 2 L milk" },
 };
