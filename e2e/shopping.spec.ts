@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { signIn, visit } from "./support/accounts";
+import { addWithBar, signIn, visit } from "./support/accounts";
 
 const item = (page: import("@playwright/test").Page, name: string) =>
   page.getByRole("button", { name, exact: true });
@@ -12,8 +12,7 @@ test("shopping: add with an amount, tag a store and filter by it", async ({ page
   const milk = `milk ${stamp}`;
   const store = `E2E Store ${stamp}`;
 
-  await page.locator("#add-item").fill(`2 L ${milk}`);
-  await page.locator("#add-item").press("Enter");
+  await addWithBar(page, `2 L ${milk}`);
   await expect(item(page, `${milk} 2 L`)).toBeVisible();
 
   // Wait until saved, then tag it with a new store.
@@ -29,8 +28,7 @@ test("shopping: add with an amount, tag a store and filter by it", async ({ page
 
   // Filter to the store; adding now tags the item with it.
   await page.getByRole("button", { name: new RegExp(`^${store}`) }).click();
-  await page.locator("#add-item").fill(`soap ${stamp}`);
-  await page.locator("#add-item").press("Enter");
+  await addWithBar(page, `soap ${stamp}`);
   await expect(item(page, `soap ${stamp}`)).toBeVisible();
   await page.getByRole("button", { name: /^All/ }).click();
   await expect(page.getByText(store, { exact: true }).filter({ visible: true })).toHaveCount(2);
@@ -48,8 +46,7 @@ test("shopping: changes appear live for everyone in the household", async ({ bro
   await expect(samPage.getByRole("heading", { level: 1, name: "Shopping" })).toBeVisible();
 
   const eggs = `eggs ${Date.now()}`;
-  await samPage.locator("#add-item").fill(eggs);
-  await samPage.locator("#add-item").press("Enter");
+  await addWithBar(samPage, eggs);
 
   // No reload on Alex's side.
   await expect(item(alexPage, eggs)).toBeVisible({ timeout: 10_000 });
@@ -88,8 +85,7 @@ test("inventory items can be added to the shopping list", async ({ page }) => {
   await page.getByRole("button", { name: "Create list" }).click();
 
   const butter = `butter ${Date.now()}`;
-  await page.locator("#add-item").fill(butter);
-  await page.locator("#add-item").press("Enter");
+  await addWithBar(page, butter);
   const addButton = page.getByRole("button", { name: `Add ${butter} to the shopping list` });
   await expect(addButton).toBeEnabled();
   await addButton.click();

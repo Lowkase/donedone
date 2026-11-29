@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { startTransition, useOptimistic, useRef, useState, type FormEvent } from "react";
+import { startTransition, useEffect, useOptimistic, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -71,6 +71,9 @@ export function AddItemBar({
 }) {
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  // Set once this form is interactive; end-to-end tests wait for it.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -82,7 +85,7 @@ export function AddItemBar({
   }
 
   return (
-    <form onSubmit={submit} className="flex gap-2">
+    <form onSubmit={submit} data-ready={ready || undefined} className="flex gap-2">
       <label htmlFor="add-item" className="sr-only">
         {placeholder}
       </label>

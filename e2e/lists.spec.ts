@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { signIn, visit } from "./support/accounts";
+import { addWithBar, signIn, visit } from "./support/accounts";
 
 async function createList(page: Page, name: string, kind: "Checklist" | "Inventory") {
   await visit(page, "/lists");
@@ -11,11 +11,7 @@ async function createList(page: Page, name: string, kind: "Checklist" | "Invento
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
 }
 
-async function addItem(page: Page, text: string) {
-  const input = page.locator("#add-item");
-  await input.fill(text);
-  await input.press("Enter");
-}
+const addItem = addWithBar;
 
 test("a checklist: add, tick, reorder and clear", async ({ page }) => {
   await signIn(page, "admin");

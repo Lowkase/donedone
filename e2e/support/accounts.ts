@@ -26,3 +26,10 @@ export async function signIn(page: Page, account: keyof typeof ACCOUNTS) {
   await page.waitForURL("/");
   await waitForApp(page);
 }
+
+/** Adds an item with a list's add box, once that box is interactive. */
+export async function addWithBar(page: Page, text: string) {
+  const input = page.locator("form[data-ready] #add-item");
+  await input.fill(text);
+  await input.press("Enter");
+}
