@@ -71,9 +71,11 @@ export function AddItemBar({
 }) {
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  // Set once this form is interactive; end-to-end tests wait for it.
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  // Marked once this form is interactive; end-to-end tests wait for it.
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (formRef.current) formRef.current.dataset.ready = "true";
+  }, []);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -85,7 +87,7 @@ export function AddItemBar({
   }
 
   return (
-    <form onSubmit={submit} data-ready={ready || undefined} className="flex gap-2">
+    <form ref={formRef} onSubmit={submit} className="flex gap-2">
       <label htmlFor="add-item" className="sr-only">
         {placeholder}
       </label>
