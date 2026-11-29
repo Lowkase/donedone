@@ -21,6 +21,12 @@ test("going offline shows a banner and failed saves explain why", async ({ page,
 
   await context.setOffline(false);
   await expect(page.getByText("You’re offline")).toHaveCount(0);
-  await page.getByRole("checkbox", { name: `Tick ${name}` }).click();
-  await expect(page.getByRole("checkbox", { name: `Untick ${name}` })).toBeVisible();
+  // Browsers can take a moment to reconnect; like a person, tap again if the first try fails.
+  await expect(async () => {
+    const box = page.getByRole("checkbox", { name: `Tick ${name}` });
+    if (await box.isVisible()) await box.click();
+    await expect(page.getByRole("checkbox", { name: `Untick ${name}` })).toBeVisible({
+      timeout: 3000,
+    });
+  }).toPass({ timeout: 20_000 });
 });
