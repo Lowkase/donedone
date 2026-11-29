@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/action-result";
+import { safely } from "@/lib/safe-action";
 
 import { deleteListForever, restoreList } from "../actions";
 import type { TrashedList } from "../queries";
@@ -73,7 +74,9 @@ export function TrashList({ lists }: { lists: TrashedList[] }) {
                     variant="outline"
                     size="sm"
                     disabled={pending}
-                    onClick={() => startTransition(async () => report(await restoreList(list.id)))}
+                    onClick={() =>
+                      startTransition(async () => report(await safely(() => restoreList(list.id))))
+                    }
                   >
                     <RotateCcw aria-hidden="true" data-icon="inline-start" />
                     Restore
@@ -109,7 +112,10 @@ export function TrashList({ lists }: { lists: TrashedList[] }) {
               onClick={() => {
                 const target = deleting;
                 setDeleting(null);
-                if (target) startTransition(async () => report(await deleteListForever(target.id)));
+                if (target)
+                  startTransition(async () =>
+                    report(await safely(() => deleteListForever(target.id))),
+                  );
               }}
             >
               Delete forever

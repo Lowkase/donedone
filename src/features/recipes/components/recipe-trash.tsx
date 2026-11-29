@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/action-result";
+import { safely } from "@/lib/safe-action";
 
 import { deleteRecipeForever, restoreRecipe } from "../actions";
 import type { TrashedRecipe } from "../queries";
@@ -70,7 +71,9 @@ export function RecipeTrash({ recipes }: { recipes: TrashedRecipe[] }) {
                     variant="outline"
                     size="sm"
                     disabled={pending}
-                    onClick={() => startTransition(async () => report(await restoreRecipe(r.id)))}
+                    onClick={() =>
+                      startTransition(async () => report(await safely(() => restoreRecipe(r.id))))
+                    }
                   >
                     <RotateCcw aria-hidden="true" data-icon="inline-start" />
                     Restore
@@ -106,7 +109,9 @@ export function RecipeTrash({ recipes }: { recipes: TrashedRecipe[] }) {
                 const target = deleting;
                 setDeleting(null);
                 if (target)
-                  startTransition(async () => report(await deleteRecipeForever(target.id)));
+                  startTransition(async () =>
+                    report(await safely(() => deleteRecipeForever(target.id))),
+                  );
               }}
             >
               Delete forever

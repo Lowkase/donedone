@@ -1,5 +1,7 @@
 "use client";
 
+import { safely } from "@/lib/safe-action";
+
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -30,7 +32,7 @@ export function StorePicker({
 
   function add() {
     startTransition(async () => {
-      const result = await createStore(name);
+      const result = await safely(() => createStore(name));
       if (!result.ok) return void toast.error(result.message);
       const next = stores.some((s) => s.id === result.store.id)
         ? stores

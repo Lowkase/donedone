@@ -54,7 +54,7 @@ Modules depend on shared infrastructure (`lib`, `components`), not on each other
 
 - **Reads** run in Server Components with a Supabase client bound to the signed-in user's session cookie, so RLS applies to every query.
 - **Writes** go through Server Actions: validate with Zod, call Supabase as the user, revalidate the affected route.
-- **Optimistic updates** (`useOptimistic`) for frequent taps: ticking items, adding items, rating.
+- **Optimistic updates** (`useOptimistic`) for frequent taps: ticking items, adding items, rating. Calls go through `safely()` so a dropped connection undoes the change with a message (D62).
 - **Realtime:** the shopping list subscribes to changes on its items (after loading the member's session, so RLS applies) and re-fetches the page on any change, debounced; it also refreshes when the app returns to the foreground (D49).
 - **No service-role key in the app.** It is used only by local scripts (binder import) and never shipped to the browser or Vercel.
 - **Caching:** every authenticated route is dynamic. Nothing user-specific goes into shared caches. No service worker cache.

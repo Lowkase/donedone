@@ -38,7 +38,7 @@ Sunday–Saturday week view, one dinner per day (recipe or free text), week navi
 
 **Done when:** planning a week and building the grocery list from it works end to end on a phone.
 
-## Phase 6 — Home and polish
+## Phase 6 — Home and polish ✅ (2026-11-29)
 
 Home: this week's dinners, shopping count, pinned lists, recipes to try. Accessibility review (WCAG 2.2 AA), responsive review on iPhone, iPad and desktop, error and empty states, performance check.
 

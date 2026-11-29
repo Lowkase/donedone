@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
+import { OfflineBanner } from "@/components/offline-banner";
 import { QuickAdd } from "@/features/shopping/components/quick-add";
 
 import { Logo, LogoMark } from "./logo";
@@ -48,6 +49,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        <OfflineBanner />
         <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-card/90 px-4 pt-(--safe-top) backdrop-blur-md md:hidden">
           <Link
             href="/"

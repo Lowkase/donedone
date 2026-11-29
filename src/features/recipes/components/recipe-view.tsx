@@ -1,5 +1,7 @@
 "use client";
 
+import { safely } from "@/lib/safe-action";
+
 import { Clock, ExternalLink, Minus, Plus, Users } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -26,7 +28,7 @@ export function RecipeView({ recipe }: { recipe: RecipeDetail }) {
   function rate(stars: number | null) {
     startTransition(async () => {
       setMyStars(stars);
-      const result = await rateRecipe(recipe.id, stars);
+      const result = await safely(() => rateRecipe(recipe.id, stars));
       if (!result.ok) toast.error(result.message ?? "That didn’t save. Try again.");
     });
   }

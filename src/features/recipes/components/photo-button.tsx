@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
+import { safely } from "@/lib/safe-action";
 
 import { setRecipePhoto } from "../actions";
 
@@ -51,7 +52,7 @@ export function PhotoButton({
           .from("recipe-photos")
           .upload(path, blob, { contentType: "image/jpeg" });
         if (error) throw error;
-        const result = await setRecipePhoto(recipeId, path);
+        const result = await safely(() => setRecipePhoto(recipeId, path));
         if (result.ok) toast.success(result.message);
         else toast.error(result.message);
       } catch {
@@ -93,7 +94,7 @@ export function PhotoButton({
           disabled={pending}
           onClick={() =>
             startTransition(async () => {
-              const result = await setRecipePhoto(recipeId, null);
+              const result = await safely(() => setRecipePhoto(recipeId, null));
               if (!result.ok) toast.error(result.message);
             })
           }

@@ -58,9 +58,9 @@ One system, three kinds (D19):
 ## Platform and experience
 
 - Responsive, mobile-first; bottom tab bar on phones (Home · Shopping · Meals · Recipes · Lists), sidebar on tablet and desktop. (D22)
-- Installable PWA, no offline mode, no caching of private data. (D28)
+- Installable PWA, no offline mode, no caching of private data. (D28) An offline banner shows when there's no connection, and failed saves say so. (D62)
 - Light mode only. (D27)
-- WCAG 2.2 AA.
+- WCAG 2.2 AA, checked automatically on every screen. (D61)
 - Canadian English.
 
 ## Not in v1

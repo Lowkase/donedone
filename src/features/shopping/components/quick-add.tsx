@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { parsePastedList } from "@/features/lists/paste-import";
 import { cn } from "@/lib/utils";
+import { safely } from "@/lib/safe-action";
 
 import { addToShoppingList, listStores } from "../actions";
 import type { Store } from "../queries";
@@ -75,11 +76,13 @@ function QuickAddForm({ onDone }: { onDone: () => void }) {
     if (!value) return;
     const parsed = parsePastedList(value)[0];
     startTransition(async () => {
-      const result = await addToShoppingList({
-        name: parsed?.name ?? value,
-        amount: parsed?.amount ?? null,
-        storeId,
-      });
+      const result = await safely(() =>
+        addToShoppingList({
+          name: parsed?.name ?? value,
+          amount: parsed?.amount ?? null,
+          storeId,
+        }),
+      );
       if (!result.ok) return void toast.error(result.message ?? "That didn’t save. Try again.");
       toast.success(result.message);
       setText("");

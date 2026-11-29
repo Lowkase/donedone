@@ -1,16 +1,8 @@
 import { z } from "zod";
 
-/** Kinds people create from the Lists page. The shopping list exists once per household. */
-export const LIST_KINDS = ["checklist", "inventory"] as const;
-export type CreatableListKind = (typeof LIST_KINDS)[number];
-export type ListKind = CreatableListKind | "shopping";
-export type Visibility = "private" | "shared";
+import { LIST_KINDS } from "./kinds";
 
-/** New lists start private if they're checklists, shared if inventories (D12). */
-export const DEFAULT_VISIBILITY: Record<CreatableListKind, Visibility> = {
-  checklist: "private",
-  inventory: "shared",
-};
+export * from "./kinds";
 
 const name = z.string().trim().min(1, "Enter a name").max(80, "Use 80 characters or fewer");
 

@@ -1,6 +1,6 @@
 import { ListChecks, Refrigerator, ShoppingCart, type LucideIcon } from "lucide-react";
 
-import type { ListKind } from "../schemas";
+import type { ListKind } from "../kinds";
 
 export const KIND: Record<ListKind, { label: string; icon: LucideIcon; addPlaceholder: string }> = {
   checklist: { label: "Checklist", icon: ListChecks, addPlaceholder: "Add an item" },

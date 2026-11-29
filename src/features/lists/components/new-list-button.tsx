@@ -11,7 +11,7 @@ import { idle } from "@/lib/action-result";
 import { useActionToast } from "@/lib/use-action-toast";
 
 import { createList } from "../actions";
-import { DEFAULT_VISIBILITY, type CreatableListKind, type Visibility } from "../schemas";
+import { DEFAULT_VISIBILITY, type CreatableListKind, type Visibility } from "../kinds";
 import { ChoiceGroup } from "./choice-group";
 import { KIND } from "./kind";
 

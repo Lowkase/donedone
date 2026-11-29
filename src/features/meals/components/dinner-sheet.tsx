@@ -104,17 +104,14 @@ function DinnerForm({
           />
         </div>
         {recipes.length ? (
-          <ul
-            role="listbox"
-            aria-label="Recipes"
-            className="max-h-60 overflow-y-auto rounded-lg border bg-card"
-          >
+          <ul aria-label="Recipes" className="max-h-60 overflow-y-auto rounded-lg border bg-card">
             {matches.map((r) => {
               const selected = recipeId === r.id;
               return (
-                <li key={r.id} role="option" aria-selected={selected}>
+                <li key={r.id}>
                   <button
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => {
                       setRecipeId(selected ? null : r.id);
                       setTitle("");

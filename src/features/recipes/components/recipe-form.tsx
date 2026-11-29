@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ChoiceGroup } from "@/features/lists/components/choice-group";
 import { idle } from "@/lib/action-result";
+import { safely } from "@/lib/safe-action";
 import { useActionToast } from "@/lib/use-action-toast";
 
 import { importRecipeFromUrl, saveRecipe } from "../actions";
@@ -65,7 +66,7 @@ function ImportPanel({ onImported }: { onImported: (values: RecipeFormValues) =>
 
   function run() {
     startTransition(async () => {
-      const result = await importRecipeFromUrl(url);
+      const result = await safely(() => importRecipeFromUrl(url));
       if (!result.ok) return void toast.error(result.message);
       const r = result.recipe;
       onImported({

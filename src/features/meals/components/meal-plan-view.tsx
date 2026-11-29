@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/page-header";
 import { SectionReady } from "@/components/section-ready";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/action-result";
+import { safely } from "@/lib/safe-action";
 import { cn } from "@/lib/utils";
 
 import { clearDinner, setDinner } from "../actions";
@@ -62,7 +63,7 @@ export function MealPlanView({
           recipe: recipe ? { id: recipe.id, servings: null, ingredients: [] } : null,
         },
       },
-      () => setDinner(day.date, choice),
+      () => safely(() => setDinner(day.date, choice)),
     );
   }
 
@@ -185,7 +186,9 @@ export function MealPlanView({
         recipes={recipes}
         onClose={() => setEditing(null)}
         onSave={(day, choice) => save(day, choice)}
-        onClear={(day) => run({ date: day.date, dinner: null }, () => clearDinner(day.date))}
+        onClear={(day) =>
+          run({ date: day.date, dinner: null }, () => safely(() => clearDinner(day.date)))
+        }
       />
       <IngredientsSheet dinner={shopping} onClose={() => setShopping(null)} />
     </>

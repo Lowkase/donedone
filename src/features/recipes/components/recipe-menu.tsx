@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { ActionResult } from "@/lib/action-result";
+import { safely } from "@/lib/safe-action";
 
 import { restoreRecipe, setRecipeVisibility, trashRecipe } from "../actions";
 import type { RecipeDetail } from "../queries";
@@ -42,14 +43,14 @@ export function RecipeMenu({ recipe }: { recipe: RecipeDetail }) {
 
   function moveToTrash() {
     startTransition(async () => {
-      const result = await trashRecipe(recipe.id);
+      const result = await safely(() => trashRecipe(recipe.id));
       if (!result.ok) return report(result);
       router.push("/recipes");
       toast(`${recipe.title} moved to trash`, {
         action: {
           label: "Undo",
           onClick: async () => {
-            const undone = await restoreRecipe(recipe.id);
+            const undone = await safely(() => restoreRecipe(recipe.id));
             if (undone.ok) router.push(`/recipes/${recipe.id}`);
             else report(undone);
           },
@@ -78,7 +79,7 @@ export function RecipeMenu({ recipe }: { recipe: RecipeDetail }) {
               <DropdownMenuItem
                 onClick={() =>
                   startTransition(async () =>
-                    report(await setRecipeVisibility(recipe.id, "shared")),
+                    report(await safely(() => setRecipeVisibility(recipe.id, "shared"))),
                   )
                 }
               >
@@ -119,7 +120,7 @@ export function RecipeMenu({ recipe }: { recipe: RecipeDetail }) {
               onClick={() => {
                 setConfirmPrivate(false);
                 startTransition(async () =>
-                  report(await setRecipeVisibility(recipe.id, "private")),
+                  report(await safely(() => setRecipeVisibility(recipe.id, "private"))),
                 );
               }}
             >

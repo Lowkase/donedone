@@ -1,5 +1,7 @@
 "use client";
 
+import { safely } from "@/lib/safe-action";
+
 import { ArrowLeft, ClipboardPaste, Copy, Minus, Plus, RefreshCw } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -96,12 +98,14 @@ function PasteImport({
   function save() {
     if (!diff) return;
     startTransition(async () => {
-      const result = await applyImport({
-        listId,
-        removeIds: diff.removed.map((i) => i.id),
-        updates: diff.updated.map((u) => ({ id: u.item.id, amount: u.amount })),
-        additions: diff.added,
-      });
+      const result = await safely(() =>
+        applyImport({
+          listId,
+          removeIds: diff.removed.map((i) => i.id),
+          updates: diff.updated.map((u) => ({ id: u.item.id, amount: u.amount })),
+          additions: diff.added,
+        }),
+      );
       if (!result.ok) return void toast.error(result.message);
       toast.success(`${listName} updated`);
       onDone();

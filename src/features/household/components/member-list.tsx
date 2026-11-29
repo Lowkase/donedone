@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { ActionResult } from "@/lib/action-result";
+import { safely } from "@/lib/safe-action";
 
 import { changeRole, removeMember } from "../actions";
 
@@ -74,7 +75,9 @@ export function MemberList({ members, canManage }: { members: Member[]; canManag
                   {m.role === "member" ? (
                     <DropdownMenuItem
                       onClick={() =>
-                        startTransition(async () => report(await changeRole(m.userId, "admin")))
+                        startTransition(async () =>
+                          report(await safely(() => changeRole(m.userId, "admin"))),
+                        )
                       }
                     >
                       <ShieldCheck aria-hidden="true" />
@@ -83,7 +86,9 @@ export function MemberList({ members, canManage }: { members: Member[]; canManag
                   ) : (
                     <DropdownMenuItem
                       onClick={() =>
-                        startTransition(async () => report(await changeRole(m.userId, "member")))
+                        startTransition(async () =>
+                          report(await safely(() => changeRole(m.userId, "member"))),
+                        )
                       }
                     >
                       <UserRound aria-hidden="true" />
@@ -117,7 +122,10 @@ export function MemberList({ members, canManage }: { members: Member[]; canManag
               onClick={() => {
                 const target = removing;
                 setRemoving(null);
-                if (target) startTransition(async () => report(await removeMember(target.userId)));
+                if (target)
+                  startTransition(async () =>
+                    report(await safely(() => removeMember(target.userId))),
+                  );
               }}
             >
               Remove

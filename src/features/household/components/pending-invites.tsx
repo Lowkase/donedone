@@ -1,5 +1,7 @@
 "use client";
 
+import { safely } from "@/lib/safe-action";
+
 import { Mail } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -37,7 +39,7 @@ export function PendingInvites({ invites }: { invites: Invite[] }) {
             aria-label={`Cancel invite for ${invite.email}`}
             onClick={() =>
               startTransition(async () => {
-                const result = await cancelInvite(invite.id);
+                const result = await safely(() => cancelInvite(invite.id));
                 if (result.ok) toast.success(result.message);
                 else toast.error(result.message);
               })

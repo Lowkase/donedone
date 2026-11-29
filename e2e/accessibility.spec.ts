@@ -1,0 +1,100 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+import { addWithBar, signIn, visit, waitForSection } from "./support/accounts";
+
+// WCAG 2.2 AA (docs/requirements.md). Every screen, plus the sheets and dialogs
+// people use most, is checked with axe in both browsers.
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+async function expectAccessible(page: Page, screen: string) {
+  // Let entrance animations finish so colours are measured at rest.
+  await page.waitForTimeout(400);
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(TAGS)
+    // Base UI's invisible focus guards in dialogs get role="button" in Safari on
+    // purpose, to keep VoiceOver inside the dialog; they aren't real controls.
+    .exclude("[data-base-ui-focus-guard]")
+    .analyze();
+  const summary = violations.map(
+    (v) =>
+      `${v.id} (${v.impact}): ${v.help}\n${v.nodes
+        .slice(0, 3)
+        .map((n) => `    ${n.target.join(" ")} — ${n.failureSummary?.split("\n")[1]?.trim() ?? ""}`)
+        .join("\n")}`,
+  );
+  expect.soft(summary, `Accessibility problems on ${screen}`).toEqual([]);
+}
+
+test("sign-in page", async ({ page }) => {
+  await visit(page, "/sign-in");
+  await expectAccessible(page, "sign-in");
+});
+
+test("home and settings", async ({ page }) => {
+  await signIn(page, "admin");
+  await expectAccessible(page, "home");
+  await visit(page, "/settings");
+  await expectAccessible(page, "settings");
+});
+
+test("lists", async ({ page }) => {
+  await signIn(page, "admin");
+  await visit(page, "/lists");
+  await page.getByRole("button", { name: "New list" }).first().click();
+  await expectAccessible(page, "new list sheet");
+  await page.getByLabel("Name").fill(`A11y ${Date.now()}`);
+  await page.getByRole("button", { name: "Create list" }).click();
+  await addWithBar(page, "Milk");
+  await addWithBar(page, "Stamps");
+  await page.getByRole("checkbox", { name: "Tick Stamps" }).click();
+  await expect(page.getByRole("heading", { name: "Ticked (1)" })).toBeVisible();
+  await expectAccessible(page, "checklist");
+  await page.getByRole("button", { name: "Milk", exact: true }).click();
+  await expectAccessible(page, "item editor");
+  await visit(page, "/lists");
+  await expectAccessible(page, "lists");
+  await visit(page, "/lists/trash");
+  await expectAccessible(page, "list trash");
+});
+
+test("shopping and quick add", async ({ page }) => {
+  await signIn(page, "admin");
+  await page
+    .getByRole("button", { name: "Add to shopping list" })
+    .filter({ visible: true })
+    .click();
+  await expectAccessible(page, "quick add sheet");
+  await visit(page, "/shopping");
+  await addWithBar(page, "2 L milk");
+  await expectAccessible(page, "shopping");
+});
+
+test("recipes", async ({ page }) => {
+  await signIn(page, "admin");
+  await visit(page, "/recipes/new");
+  await expectAccessible(page, "new recipe");
+  await page.getByLabel("Title").fill(`A11y soup ${Date.now()}`);
+  await page.getByLabel("Servings").fill("4");
+  await page.getByLabel("Ingredients").fill("2 cups stock\n1 onion, chopped");
+  await page.getByLabel("Steps").fill("Simmer.");
+  await page.getByRole("button", { name: "Save recipe" }).click();
+  await waitForSection(page);
+  await expectAccessible(page, "recipe");
+  await visit(page, "/recipes");
+  await expectAccessible(page, "recipes");
+  await visit(page, "/recipes/trash");
+  await expectAccessible(page, "recipe trash");
+});
+
+test("meals", async ({ page }) => {
+  await signIn(page, "admin");
+  await visit(page, "/meals?week=2040-01-01");
+  await waitForSection(page);
+  await expectAccessible(page, "meals");
+  await page
+    .getByRole("button", { name: /^Plan dinner for / })
+    .first()
+    .click();
+  await expectAccessible(page, "dinner sheet");
+});

@@ -26,6 +26,7 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { VisibilityBadge } from "@/components/visibility-badge";
 import { cn } from "@/lib/utils";
+import { safely } from "@/lib/safe-action";
 
 import {
   addItem,
@@ -52,7 +53,7 @@ export function ListView({ list }: { list: ListDetail }) {
 
   function addToShopping(item: ListItem) {
     startAddingToShopping(async () => {
-      const result = await addToShoppingList({ name: item.name });
+      const result = await safely(() => addToShoppingList({ name: item.name }));
       if (result.ok) toast.success(result.message);
       else toast.error(result.message ?? "That didn’t save. Try again.");
     });
@@ -80,14 +81,14 @@ export function ListView({ list }: { list: ListDetail }) {
         type: "add",
         item: { id: `temp-${crypto.randomUUID()}`, done: false, position, ...fields },
       },
-      () => addItem(list.id, fields),
+      () => safely(() => addItem(list.id, fields)),
     );
   }
 
   function usedUp(item: ListItem) {
     run(
       { type: "remove", id: item.id },
-      () => deleteItem(item.id),
+      () => safely(() => deleteItem(item.id)),
       (result) => {
         if (!result.ok) return;
         toast(`Removed ${item.name}`, {
@@ -171,9 +172,13 @@ export function ListView({ list }: { list: ListDetail }) {
         ) : (
           <SortableItems
             items={open}
-            onReorder={(ids) => run({ type: "reorder", ids }, () => reorderItems(list.id, ids))}
+            onReorder={(ids) =>
+              run({ type: "reorder", ids }, () => safely(() => reorderItems(list.id, ids)))
+            }
             onToggle={(item) =>
-              run({ type: "done", id: item.id, done: true }, () => setItemDone(item.id, true))
+              run({ type: "done", id: item.id, done: true }, () =>
+                safely(() => setItemDone(item.id, true)),
+              )
             }
             onEdit={setEditing}
           />
@@ -189,7 +194,9 @@ export function ListView({ list }: { list: ListDetail }) {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => run({ type: "clearDone" }, () => clearDoneItems(list.id))}
+              onClick={() =>
+                run({ type: "clearDone" }, () => safely(() => clearDoneItems(list.id)))
+              }
             >
               Clear ticked
             </Button>
@@ -217,9 +224,13 @@ export function ListView({ list }: { list: ListDetail }) {
         showAmount={isInventory}
         onClose={() => setEditing(null)}
         onSave={(item, fields) =>
-          run({ type: "update", id: item.id, fields }, () => updateItem(item.id, fields))
+          run({ type: "update", id: item.id, fields }, () =>
+            safely(() => updateItem(item.id, fields)),
+          )
         }
-        onDelete={(item) => run({ type: "remove", id: item.id }, () => deleteItem(item.id))}
+        onDelete={(item) =>
+          run({ type: "remove", id: item.id }, () => safely(() => deleteItem(item.id)))
+        }
       />
     </>
   );

@@ -25,6 +25,7 @@ import {
 import { parsePastedList } from "@/features/lists/paste-import";
 import type { ListItem } from "@/features/lists/queries";
 import { createClient } from "@/lib/supabase/client";
+import { safely } from "@/lib/safe-action";
 import { cn } from "@/lib/utils";
 
 import type { Shopping } from "../queries";
@@ -66,12 +67,14 @@ export function ShoppingView({ shopping }: { shopping: Shopping }) {
         type: "add",
         item: { id: `temp-${crypto.randomUUID()}`, done: false, position, ...fields },
       },
-      () => addItem(listId, fields),
+      () => safely(() => addItem(listId, fields)),
     );
   }
 
   const toggle = (item: ListItem, checked: boolean) =>
-    run({ type: "done", id: item.id, done: checked }, () => setItemDone(item.id, checked));
+    run({ type: "done", id: item.id, done: checked }, () =>
+      safely(() => setItemDone(item.id, checked)),
+    );
 
   return (
     <>
@@ -155,7 +158,7 @@ export function ShoppingView({ shopping }: { shopping: Shopping }) {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => run({ type: "clearDone" }, () => clearDoneItems(listId))}
+              onClick={() => run({ type: "clearDone" }, () => safely(() => clearDoneItems(listId)))}
             >
               Clear ticked
             </Button>
@@ -177,9 +180,13 @@ export function ShoppingView({ shopping }: { shopping: Shopping }) {
         stores={stores}
         onClose={() => setEditing(null)}
         onSave={(item, fields) =>
-          run({ type: "update", id: item.id, fields }, () => updateItem(item.id, fields))
+          run({ type: "update", id: item.id, fields }, () =>
+            safely(() => updateItem(item.id, fields)),
+          )
         }
-        onDelete={(item) => run({ type: "remove", id: item.id }, () => deleteItem(item.id))}
+        onDelete={(item) =>
+          run({ type: "remove", id: item.id }, () => safely(() => deleteItem(item.id)))
+        }
       />
     </>
   );

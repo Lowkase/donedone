@@ -10,6 +10,8 @@ import { VisibilityBadge } from "@/components/visibility-badge";
 import { KIND } from "@/features/lists/components/kind";
 import { getPinnedLists, type PinnedList } from "@/features/lists/queries";
 import { getWeek } from "@/features/meals/queries";
+import { RecipeCard } from "@/features/recipes/components/recipe-card";
+import { getRecipes } from "@/features/recipes/queries";
 import { dayLabel, weekStart } from "@/features/meals/week";
 import { getShoppingSummary } from "@/features/shopping/queries";
 import { getCurrentMember } from "@/lib/auth";
@@ -27,12 +29,14 @@ export default function HomePage() {
 
 async function Home() {
   const now = await today();
-  const [member, pinned, shopping, week] = await Promise.all([
+  const [member, pinned, shopping, week, recipes] = await Promise.all([
     getCurrentMember(),
     getPinnedLists(),
     getShoppingSummary(),
     getWeek(weekStart(now)),
+    getRecipes(),
   ]);
+  const toTry = recipes.filter((r) => r.status === "to-try").slice(0, 4);
   const upcoming = week.filter((d) => d.date >= now);
   const firstName = member.displayName.split(/\s+/)[0];
 
@@ -113,6 +117,28 @@ async function Home() {
           description="Open a list, then choose Pin to Home from its menu."
         />
       )}
+      {toTry.length ? (
+        <section aria-labelledby="to-try-heading" className="mt-6 space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 id="to-try-heading" className="text-sm font-semibold text-muted-foreground">
+              Recipes to try
+            </h2>
+            <Link
+              href="/recipes"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-blue underline-offset-4 hover:underline"
+            >
+              All recipes
+            </Link>
+          </div>
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {toTry.map((r) => (
+              <li key={r.id}>
+                <RecipeCard recipe={r} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </>
   );
 }

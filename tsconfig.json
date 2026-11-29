@@ -34,7 +34,9 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts",
     ".next-test/types/**/*.ts",
-    ".next-test/dev/types/**/*.ts"
+    ".next-test/dev/types/**/*.ts",
+    ".next-noenv/types/**/*.ts",
+    ".next-noenv/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules", "supabase"]
 }

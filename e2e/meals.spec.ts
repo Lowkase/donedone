@@ -35,7 +35,7 @@ test("plan a recipe for dinner and send its ingredients to the shopping list", a
     .first()
     .click();
   await page.getByLabel("Pick a recipe").fill(title);
-  await page.getByRole("option", { name: title }).click();
+  await page.getByRole("button", { name: title, exact: true }).click();
   await page.getByRole("button", { name: "Save" }).click();
   await expect(
     page.getByRole("button", { name: new RegExp(`Change dinner for .*: ${title}`) }),

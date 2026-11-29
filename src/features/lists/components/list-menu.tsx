@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { idle, type ActionResult } from "@/lib/action-result";
+import { safely } from "@/lib/safe-action";
 import { useActionToast } from "@/lib/use-action-toast";
 
 import { renameList, restoreList, setListVisibility, setPinned, trashList } from "../actions";
@@ -46,14 +47,14 @@ export function ListMenu({ list }: { list: ListDetail }) {
 
   function moveToTrash() {
     startTransition(async () => {
-      const result = await trashList(list.id);
+      const result = await safely(() => trashList(list.id));
       if (!result.ok) return report(result);
       router.push("/lists");
       toast(`${list.name} moved to trash`, {
         action: {
           label: "Undo",
           onClick: async () => {
-            const undone = await restoreList(list.id);
+            const undone = await safely(() => restoreList(list.id));
             if (undone.ok) router.push(`/lists/${list.id}`);
             else report(undone);
           },
@@ -79,7 +80,9 @@ export function ListMenu({ list }: { list: ListDetail }) {
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() =>
-              startTransition(async () => report(await setPinned(list.id, !list.pinned)))
+              startTransition(async () =>
+                report(await safely(() => setPinned(list.id, !list.pinned))),
+              )
             }
           >
             {list.pinned ? <PinOff aria-hidden="true" /> : <Pin aria-hidden="true" />}
@@ -89,7 +92,9 @@ export function ListMenu({ list }: { list: ListDetail }) {
             list.visibility === "private" ? (
               <DropdownMenuItem
                 onClick={() =>
-                  startTransition(async () => report(await setListVisibility(list.id, "shared")))
+                  startTransition(async () =>
+                    report(await safely(() => setListVisibility(list.id, "shared"))),
+                  )
                 }
               >
                 <Users aria-hidden="true" />
@@ -131,7 +136,9 @@ export function ListMenu({ list }: { list: ListDetail }) {
             <AlertDialogAction
               onClick={() => {
                 setConfirmPrivate(false);
-                startTransition(async () => report(await setListVisibility(list.id, "private")));
+                startTransition(async () =>
+                  report(await safely(() => setListVisibility(list.id, "private"))),
+                );
               }}
             >
               Make private

@@ -1,5 +1,7 @@
 "use client";
 
+import { safely } from "@/lib/safe-action";
+
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -46,7 +48,7 @@ function IngredientPicker({ dinner, onDone }: { dinner: Dinner; onDone: () => vo
   function add() {
     startTransition(async () => {
       const ordered = ingredients.map((i) => i.id).filter((id) => picked.includes(id));
-      const result = await addIngredientsToShopping(dinner.recipe!.id, ordered);
+      const result = await safely(() => addIngredientsToShopping(dinner.recipe!.id, ordered));
       if (!result.ok) return void toast.error(result.message);
       toast.success(result.message);
       onDone();
