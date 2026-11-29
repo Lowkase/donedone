@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   displayIngredient,
+  ingredientAmount,
   formatQuantity,
   ingredientsToLines,
   parseIngredient,
@@ -89,6 +90,14 @@ describe("parseIngredientLines", () => {
     expect(ingredientsToLines(items)).toBe(
       "For the sauce:\n1 can tomatoes\n\nTopping:\n1 cup cheese",
     );
+  });
+});
+
+describe("ingredientAmount", () => {
+  it("gives the amount on its own, for shopping items", () => {
+    expect(ingredientAmount(parseIngredient("2 cups flour"))).toBe("2 cups");
+    expect(ingredientAmount(parseIngredient("3 eggs"))).toBe("3");
+    expect(ingredientAmount(parseIngredient("Salt to taste"))).toBeNull();
   });
 });
 

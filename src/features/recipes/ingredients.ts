@@ -213,3 +213,14 @@ function pluralUnit(unit: string) {
   if (PLURAL_SKIP.has(unit)) return unit;
   return /(?:ch|sh)$/.test(unit) ? `${unit}es` : `${unit}s`;
 }
+
+/** The amount part on its own ("2 cups"), for shopping list items. */
+export function ingredientAmount(
+  item: Pick<ParsedIngredient, "quantity" | "unit">,
+  factor = 1,
+): string | null {
+  if (item.quantity === null) return null;
+  const scaled = item.quantity * factor;
+  const unit = item.unit && scaled > 1 ? pluralUnit(item.unit) : item.unit;
+  return [formatQuantity(scaled), unit].filter(Boolean).join(" ");
+}

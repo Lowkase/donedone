@@ -1,4 +1,4 @@
-import { Pin, ShoppingCart } from "lucide-react";
+import { Pin, ShoppingCart, UtensilsCrossed } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -9,8 +9,11 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import { VisibilityBadge } from "@/components/visibility-badge";
 import { KIND } from "@/features/lists/components/kind";
 import { getPinnedLists, type PinnedList } from "@/features/lists/queries";
+import { getWeek } from "@/features/meals/queries";
+import { dayLabel, weekStart } from "@/features/meals/week";
 import { getShoppingSummary } from "@/features/shopping/queries";
 import { getCurrentMember } from "@/lib/auth";
+import { today } from "@/lib/today";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -23,16 +26,57 @@ export default function HomePage() {
 }
 
 async function Home() {
-  const [member, pinned, shopping] = await Promise.all([
+  const now = await today();
+  const [member, pinned, shopping, week] = await Promise.all([
     getCurrentMember(),
     getPinnedLists(),
     getShoppingSummary(),
+    getWeek(weekStart(now)),
   ]);
+  const upcoming = week.filter((d) => d.date >= now);
   const firstName = member.displayName.split(/\s+/)[0];
 
   return (
     <>
       <PageHeader eyebrow={member.householdName} title={`Hi, ${firstName}`} />
+      <section
+        aria-labelledby="dinners-heading"
+        className="mb-4 rounded-xl border bg-card p-4 shadow-xs"
+      >
+        <div className="mb-2 flex items-center justify-between">
+          <h2 id="dinners-heading" className="flex items-center gap-2 font-semibold">
+            <UtensilsCrossed aria-hidden="true" className="size-5 text-peach" strokeWidth={1.75} />
+            This week’s dinners
+          </h2>
+          <Link
+            href="/meals"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-blue underline-offset-4 hover:underline"
+          >
+            Plan
+          </Link>
+        </div>
+        <ul className="space-y-1">
+          {upcoming.map((d) => {
+            const label = dayLabel(d.date);
+            return (
+              <li key={d.date} className="flex gap-3 text-[0.9375rem]">
+                <span
+                  className={
+                    d.date === now
+                      ? "w-16 shrink-0 font-semibold text-peach"
+                      : "w-16 shrink-0 text-muted-foreground"
+                  }
+                >
+                  {d.date === now ? "Tonight" : label.weekday}
+                </span>
+                <span className={d.dinner ? "min-w-0 truncate" : "text-muted-foreground"}>
+                  {d.dinner?.title ?? "Not planned"}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
       <Link
         href="/shopping"
         className="mb-6 flex items-center gap-4 rounded-xl border bg-card p-4 shadow-xs transition-colors hover:border-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
@@ -66,7 +110,7 @@ async function Home() {
         <EmptyState
           icon={Pin}
           title="Pin the lists you use most"
-          description="Open a list, then choose Pin to Home from its menu. This week’s dinners will show up here too."
+          description="Open a list, then choose Pin to Home from its menu."
         />
       )}
     </>

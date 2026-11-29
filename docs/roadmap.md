@@ -32,7 +32,7 @@ Recipe CRUD, ingredients and steps, photos (compressed upload, private bucket), 
 
 **Done when:** a recipe from a common recipe site imports with ingredients and steps intact; the binder recipes are loaded and spot-checked; private recipes and their photos are invisible to other members (pgTAP and a signed-URL check).
 
-## Phase 5 — Meal plan
+## Phase 5 — Meal plan ✅ (2026-11-29)
 
 Sunday–Saturday week view, one dinner per day (recipe or free text), week navigation, "add ingredients to shopping list" with tick-to-add.
 

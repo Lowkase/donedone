@@ -22,15 +22,15 @@ Removing a member deletes their membership; their private records become inacces
 
 Enforced in Postgres RLS; the UI only reflects it.
 
-| Record                                 | Read              | Edit              | Delete / change visibility                     |
-| -------------------------------------- | ----------------- | ----------------- | ---------------------------------------------- |
-| Private list or recipe (and its items) | Owner             | Owner             | Owner                                          |
-| Shared list or recipe (and its items)  | Household members | Household members | Trash: owner or admin. Visibility: owner (D41) |
-| Shopping list (D46)                    | Household members | Household members | Never private, never trashed                   |
-| Stores                                 | Household members | Household members | Household members                              |
-| Meal plan entry                        | Household members | Household members | Household members                              |
-| Household, members                     | Household members | Admin             | Admin                                          |
-| Invites                                | Admin             | Admin             | Admin                                          |
+| Record                                 | Read              | Edit              | Delete / change visibility                            |
+| -------------------------------------- | ----------------- | ----------------- | ----------------------------------------------------- |
+| Private list or recipe (and its items) | Owner             | Owner             | Owner                                                 |
+| Shared list or recipe (and its items)  | Household members | Household members | Trash: owner or admin. Visibility: owner (D41)        |
+| Shopping list (D46)                    | Household members | Household members | Never private, never trashed                          |
+| Stores                                 | Household members | Household members | Household members                                     |
+| Meal plan entry                        | Household members | Household members | Household members (links only to shared recipes, D57) |
+| Household, members                     | Household members | Admin             | Admin                                                 |
+| Invites                                | Admin             | Admin             | Admin                                                 |
 
 - Admins have no special read access to private records.
 - Membership checks use a `SECURITY DEFINER` helper (`is_household_member`, `is_household_admin`) to avoid recursive policies.

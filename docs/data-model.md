@@ -36,9 +36,9 @@ Lists functions: `private.can_access_list` / `can_edit_list_items` (used by poli
 
 ## Meal plan
 
-| Table               | Key columns                                                                                    | Notes                                                                                  |
-| ------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `meal_plan_entries` | `id`, `household_id`, `date`, `recipe_id` (nullable), `title` (nullable), `note`, `created_by` | One dinner per household per date (unique). Either a recipe or a title. Always shared. |
+| Table               | Key columns                                                                         | Notes                                                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `meal_plan_entries` | `id`, `household_id`, `date`, `recipe_id` (nullable), `title`, `note`, `created_by` | One dinner per household per date (unique). The title is always stored; `recipe_id` optionally links a shared recipe (D57). Always shared. |
 
 ## Storage
 
