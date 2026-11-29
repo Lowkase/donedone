@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { signIn } from "./support/accounts";
+import { signIn, visit } from "./support/accounts";
 
 async function createList(page: Page, name: string, kind: "Checklist" | "Inventory") {
-  await page.goto("/lists");
+  await visit(page, "/lists");
   await page.getByRole("button", { name: "New list" }).first().click();
   await page.getByLabel("Name").fill(name);
   await page.getByText(kind, { exact: true }).click();
@@ -59,10 +59,10 @@ test("a private list is invisible to other members", async ({ browser }) => {
 
   const member = await browser.newPage();
   await signIn(member, "member");
-  await member.goto("/lists");
+  await visit(member, "/lists");
   await expect(member.getByRole("heading", { level: 1, name: "Lists" })).toBeVisible();
   await expect(member.getByText(name)).toHaveCount(0);
-  await member.goto(url);
+  await visit(member, url);
   await expect(member.getByRole("heading", { name: "That page isn’t here" })).toBeVisible();
 });
 
@@ -100,7 +100,7 @@ test("pin to Home, move to trash and restore", async ({ page }) => {
   await page.getByRole("button", { name: "List options" }).click();
   await page.getByRole("menuitem", { name: "Pin to Home" }).click();
   await expect(page.getByText("Pinned to Home")).toBeVisible();
-  await page.goto("/");
+  await visit(page, "/");
   await expect(page.getByRole("link", { name: new RegExp(name) })).toBeVisible();
 
   await page.getByRole("link", { name: new RegExp(name) }).click();
@@ -109,13 +109,13 @@ test("pin to Home, move to trash and restore", async ({ page }) => {
   await expect(page).toHaveURL(/\/lists$/);
   await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveCount(0);
 
-  await page.goto("/lists/trash");
+  await visit(page, "/lists/trash");
   await page
     .getByRole("listitem")
     .filter({ hasText: name })
     .getByRole("button", { name: "Restore" })
     .click();
   await expect(page.getByText("List restored")).toBeVisible();
-  await page.goto("/lists");
+  await visit(page, "/lists");
   await expect(page.getByRole("link", { name: new RegExp(name) })).toBeVisible();
 });

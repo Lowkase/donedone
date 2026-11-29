@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-import { signIn } from "./support/accounts";
+import { signIn, visit } from "./support/accounts";
 
 const item = (page: import("@playwright/test").Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 
 test("shopping: add with an amount, tag a store and filter by it", async ({ page }) => {
   await signIn(page, "admin");
-  await page.goto("/shopping");
+  await visit(page, "/shopping");
   const stamp = Date.now();
   const milk = `milk ${stamp}`;
   const store = `E2E Store ${stamp}`;
@@ -41,8 +41,10 @@ test("shopping: changes appear live for everyone in the household", async ({ bro
   const samPage = await browser.newPage();
   await signIn(alexPage, "admin");
   await signIn(samPage, "member");
-  await alexPage.goto("/shopping");
-  await samPage.goto("/shopping");
+  await visit(alexPage, "/shopping");
+  await visit(samPage, "/shopping");
+  for (const p of [alexPage, samPage])
+    await p.locator("html[data-live]").waitFor({ state: "attached" });
   await expect(samPage.getByRole("heading", { level: 1, name: "Shopping" })).toBeVisible();
 
   const eggs = `eggs ${Date.now()}`;
@@ -70,16 +72,16 @@ test("quick add from Home puts items on the shopping list", async ({ page }) => 
   await expect(page.getByText(`Added ${bananas} to the shopping list`)).toBeVisible();
   await page.getByRole("button", { name: "Done" }).click();
 
-  await page.goto("/shopping");
+  await visit(page, "/shopping");
   await expect(item(page, bananas)).toBeVisible();
-  await page.goto("/lists");
+  await visit(page, "/lists");
   await expect(page.getByRole("link", { name: /Shopping list/ })).toHaveCount(0);
 });
 
 test("inventory items can be added to the shopping list", async ({ page }) => {
   await signIn(page, "admin");
   const name = `Fridge ${Date.now()}`;
-  await page.goto("/lists");
+  await visit(page, "/lists");
   await page.getByRole("button", { name: "New list" }).first().click();
   await page.getByLabel("Name").fill(name);
   await page.getByText("Inventory", { exact: true }).click();
@@ -93,6 +95,6 @@ test("inventory items can be added to the shopping list", async ({ page }) => {
   await addButton.click();
   await expect(page.getByText(`Added ${butter} to the shopping list`)).toBeVisible();
 
-  await page.goto("/shopping");
+  await visit(page, "/shopping");
   await expect(item(page, butter)).toBeVisible();
 });

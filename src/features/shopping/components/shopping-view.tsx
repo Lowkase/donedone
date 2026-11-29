@@ -229,7 +229,10 @@ function useLiveUpdates(listId: string, items: ListItem[]) {
     void supabase.auth.getSession().then(async ({ data }) => {
       if (cancelled || !data.session) return;
       await supabase.realtime.setAuth(data.session.access_token);
-      channel.subscribe();
+      channel.subscribe((status) => {
+        // Exposed for end-to-end tests, which wait for the live connection.
+        if (status === "SUBSCRIBED") document.documentElement.dataset.live = "true";
+      });
     });
     const { data: auth } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) void supabase.realtime.setAuth(session.access_token);
@@ -242,6 +245,7 @@ function useLiveUpdates(listId: string, items: ListItem[]) {
 
     return () => {
       cancelled = true;
+      delete document.documentElement.dataset.live;
       auth.subscription.unsubscribe();
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);

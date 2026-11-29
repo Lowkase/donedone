@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+import { visit } from "./support/accounts";
+
 test("signed-out visitors are sent to sign-in", async ({ page }) => {
-  await page.goto("/settings");
+  await visit(page, "/settings");
   await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { signIn } from "./support/accounts";
+import { signIn, visit } from "./support/accounts";
 
 test("an admin signs in, navigates, and manages invites", async ({ page, isMobile }) => {
   await signIn(page, "admin");
@@ -12,7 +12,7 @@ test("an admin signs in, navigates, and manages invites", async ({ page, isMobil
   await expect(nav.getByRole("link", { name: "Recipes" })).toHaveAttribute("aria-current", "page");
   if (isMobile) await expect(nav).toHaveClass(/fixed/);
 
-  await page.goto("/settings");
+  await visit(page, "/settings");
   await expect(page.getByRole("heading", { name: "Members" })).toBeVisible();
 
   const email = `guest-${Date.now()}@example.test`;
@@ -26,7 +26,7 @@ test("an admin signs in, navigates, and manages invites", async ({ page, isMobil
 
 test("a member cannot see invites or manage members", async ({ page }) => {
   await signIn(page, "member");
-  await page.goto("/settings");
+  await visit(page, "/settings");
   await expect(page.getByRole("heading", { name: "Members" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Invite someone" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Manage / })).toHaveCount(0);
@@ -34,9 +34,9 @@ test("a member cannot see invites or manage members", async ({ page }) => {
 
 test("signing out returns to the sign-in page", async ({ page }) => {
   await signIn(page, "member");
-  await page.goto("/settings");
+  await visit(page, "/settings");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
-  await page.goto("/");
+  await visit(page, "/");
   await expect(page).toHaveURL(/\/sign-in$/);
 });

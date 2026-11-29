@@ -8,10 +8,21 @@ export const ACCOUNTS = {
 
 export const TEST_PASSWORD = process.env.E2E_PASSWORD ?? "local-test-password-1";
 
+/** Opens a page and waits until it's interactive (see HydrationMarker). */
+export async function visit(page: Page, path: string) {
+  await page.goto(path);
+  await waitForApp(page);
+}
+
+export async function waitForApp(page: Page) {
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+}
+
 export async function signIn(page: Page, account: keyof typeof ACCOUNTS) {
-  await page.goto("/sign-in");
+  await visit(page, "/sign-in");
   await page.getByLabel("Email").fill(ACCOUNTS[account].email);
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Sign in with test account" }).click();
   await page.waitForURL("/");
+  await waitForApp(page);
 }
