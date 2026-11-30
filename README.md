@@ -59,11 +59,61 @@ after each one.
 
 ## Deployment
 
-Documented in Phase 7 (Supabase production project, Google OAuth client, Vercel, backups).
-Production checklist so far:
+Production is one Supabase project (Free) and one Vercel project (Hobby). Nothing secret is
+committed; values live in the Supabase, Vercel and GitHub dashboards.
 
-- Supabase Auth: enable **Google**, **disable Email**, set the site URL and redirect URL
-  (`https://<domain>/auth/callback`).
-- Create the household once from the SQL editor:
-  `select private.create_household('Our household', 'admin@gmail.com');`
-- Never set `NEXT_PUBLIC_ENABLE_TEST_SIGN_IN` in production.
+### Supabase (once)
+
+1. Create a project (region: Canada Central). Keep the database password in a password manager.
+2. Apply the schema from this repo: `pnpm exec supabase login`, then
+   `pnpm exec supabase link --project-ref <ref>` and `pnpm exec supabase db push`.
+   (`db push` never runs `seed.sql`.)
+3. **Authentication → Sign In / Providers:** turn **Email off** (important: D24) and **Google on**
+   with the OAuth client ID and secret.
+4. **Authentication → URL Configuration:** Site URL `https://<vercel-domain>`, redirect URL
+   `https://<vercel-domain>/auth/callback`.
+5. **SQL editor:** create the household with yourself as admin:
+   `select private.create_household('Our household', 'you@gmail.com');`
+
+### Google OAuth client
+
+- Authorized JavaScript origin: `https://<vercel-domain>`
+- Authorized redirect URI: `https://<ref>.supabase.co/auth/v1/callback`
+- While the app is in Testing mode, add every household member under **Audience → Test users**
+  (as well as inviting them in DoneDone).
+
+### Vercel
+
+Environment variables (Production): `NEXT_PUBLIC_SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`. Never set
+`NEXT_PUBLIC_ENABLE_TEST_SIGN_IN`. Pushes to `main` deploy automatically.
+
+### Schema changes later
+
+New migrations are applied with `pnpm exec supabase db push` after CI passes.
+
+## Backups
+
+The **Backup** workflow runs nightly (database) and weekly on Sundays (database and photos), and on
+demand from the Actions tab. Each backup is encrypted with [age](https://age-encryption.org) and kept
+as a workflow artifact for 30–35 days.
+
+Setup (once):
+
+1. `age-keygen -o donedone-backup.key` — keep this file **only** in your password manager.
+2. GitHub → Settings → Secrets and variables → Actions:
+   - variable `BACKUP_AGE_RECIPIENT`: the public key line (`age1…`) printed by the command above;
+   - secrets `SUPABASE_DB_URL` (Supabase → Connect → Session pooler URI, with the password),
+     `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (for photos).
+
+Restore:
+
+1. Download the artifact from the Actions run.
+2. Into a fresh project that has the migrations applied (or locally after
+   `pnpm exec supabase db reset --no-seed`):
+   `scripts/restore.sh donedone-….tar.gz.age donedone-backup.key [database-url]`
+3. Photos, if the backup has them: `node scripts/restore-photos.ts restored-photos`
+   (with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set for production).
+
+A full restore into a freshly migrated local database was tested on 2026-11-30: every table's row
+count matched.

@@ -77,4 +77,4 @@ Web app manifest, icons (including Apple touch icon), standalone display, theme 
 
 ## Backups
 
-Nightly GitHub Action: `pg_dump` of the production database plus changed Storage files, encrypted before upload to a private GitHub repository. Retention scheme and restore steps are documented at deployment. Restores are tested once after setup.
+Nightly GitHub Action (`.github/workflows/backup.yml`, `scripts/backup.sh`): Supabase CLI dump of roles, schema and data (weekly also photos), encrypted with age, kept 30–35 days as artifacts (D66). Restore with `scripts/restore.sh`; tested on a freshly migrated database.

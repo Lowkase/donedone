@@ -1,0 +1,66 @@
+name: Backup
+
+# Nightly encrypted backup of the production database (and weekly, recipe photos),
+# kept as workflow artifacts in this private repository (D26). Encrypted with age
+# for the public key in the BACKUP_AGE_RECIPIENT variable; only the owner holds
+# the private key. Restore steps: README → Backups.
+
+on:
+  schedule:
+    - cron: "17 8 * * *" # 03:17 Eastern (04:17 in summer)
+  workflow_dispatch:
+    inputs:
+      photos:
+        description: Include recipe photos
+        type: boolean
+        default: true
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_AGE_RECIPIENT" ]; then
+            echo "::notice::Backups aren't configured yet (README → Backups). Skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.config.outputs.ready == 'true'
+        uses: actions/checkout@v7
+      - if: steps.config.outputs.ready == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - if: steps.config.outputs.ready == 'true'
+        run: corepack enable pnpm && pnpm install --frozen-lockfile && sudo apt-get install -y age
+      - name: Back up
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          stamp=$(date -u +%Y-%m-%d)
+          photos=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.photos }}" = "true" ]; then photos="--with-photos"; fi
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%u)" = "7" ]; then photos="--with-photos"; fi
+          kind=$([ -n "$photos" ] && echo "full" || echo "database")
+          echo "name=donedone-$kind-$stamp" >> "$GITHUB_ENV"
+          echo "kind=$kind" >> "$GITHUB_ENV"
+          scripts/backup.sh "donedone-$kind-$stamp.tar.gz.age" $photos
+      - if: steps.config.outputs.ready == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.name }}
+          path: ${{ env.name }}.tar.gz.age
+          retention-days: ${{ env.kind == 'full' && 35 || 30 }}
+          if-no-files-found: error

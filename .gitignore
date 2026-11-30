@@ -56,3 +56,6 @@ supabase/.branches
 
 # binder recipe photos and transcriptions (local only)
 /binder/
+
+# photos unpacked by scripts/restore.sh
+/restored-photos/
