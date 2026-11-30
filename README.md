@@ -66,7 +66,7 @@ committed; values live in the Supabase, Vercel and GitHub dashboards.
 
 1. Create a project (region: Canada Central). Keep the database password in a password manager.
 2. Apply the schema from this repo: `pnpm exec supabase login`, then
-   `pnpm exec supabase link --project-ref <ref>` and `pnpm exec supabase db push`.
+   `pnpm exec supabase link --project-ref <ref>` and `pnpm exec supabase db push --remote`.
    (`db push` never runs `seed.sql`.)
 3. **Authentication → Sign In / Providers:** turn **Email off** (important: D24) and **Google on**
    with the OAuth client ID and secret.
@@ -90,7 +90,7 @@ Environment variables (Production): `NEXT_PUBLIC_SUPABASE_URL`,
 
 ### Schema changes later
 
-New migrations are applied with `pnpm exec supabase db push` after CI passes.
+New migrations are applied with `pnpm exec supabase db push --remote` after CI passes.
 
 ## Backups
 
