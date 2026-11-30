@@ -14,3 +14,12 @@ test("the web app manifest is served", async ({ request }) => {
   expect(response.ok()).toBe(true);
   expect(await response.json()).toMatchObject({ name: "DoneDone", display: "standalone" });
 });
+
+test("pages are served with security headers", async ({ request }) => {
+  const response = await request.get("/sign-in");
+  const headers = response.headers();
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(headers["x-powered-by"]).toBeUndefined();
+});

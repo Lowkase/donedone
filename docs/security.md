@@ -68,4 +68,5 @@ Playwright repeats the key cases through the UI with two test users.
 - Recipe URL import only fetches public http(s) pages: it resolves the host and refuses loopback, private, link-local and other internal addresses (checked again on every redirect, at most 3), times out after 8 seconds, refuses non-HTML and pages over 3 MB, and only reads JSON-LD. Imported text is reviewed in the form before saving.
 - Secrets live in environment variables; `.env.example` documents them. The service-role key is never used by the deployed app.
 - Environment files are protected three ways: `.gitignore` excludes every `.env*` file except `.env.example`; CI fails if any other `.env` file is ever committed; and `.claude/settings.json` denies Claude reading or editing `.env` files and force-adding ignored files to git.
-- Security headers (CSP, frame-ancestors, referrer policy) set in Next.js config.
+- Security headers (D65) set in `next.config.ts`: Content Security Policy (self + Supabase; `unsafe-inline` for the framework's inline scripts), `frame-ancestors 'none'`, nosniff, referrer policy, HSTS, Permissions-Policy.
+- Backups (D66) are encrypted before they leave the backup job; GitHub only ever stores ciphertext.
