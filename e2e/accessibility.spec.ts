@@ -55,8 +55,6 @@ test("lists", async ({ page }) => {
   await expectAccessible(page, "item editor");
   await visit(page, "/lists");
   await expectAccessible(page, "lists");
-  await visit(page, "/lists/trash");
-  await expectAccessible(page, "list trash");
 });
 
 test("shopping and quick add", async ({ page }) => {
@@ -84,8 +82,26 @@ test("recipes", async ({ page }) => {
   await expectAccessible(page, "recipe");
   await visit(page, "/recipes");
   await expectAccessible(page, "recipes");
-  await visit(page, "/recipes/trash");
-  await expectAccessible(page, "recipe trash");
+});
+
+test("trash and the More menu", async ({ page, isMobile }) => {
+  await signIn(page, "admin");
+  await visit(page, "/lists");
+  await page.getByRole("button", { name: "New list" }).first().click();
+  const name = `A11y trash ${Date.now()}`;
+  await page.getByLabel("Name").fill(name);
+  await page.getByRole("button", { name: "Create list" }).click();
+  await page.getByRole("button", { name: "List options" }).click();
+  await page.getByRole("menuitem", { name: "Move to trash" }).click();
+  await expect(page).toHaveURL(/\/lists$/);
+  await visit(page, "/trash");
+  await expect(page.getByRole("heading", { name: "Lists" })).toBeVisible();
+  await expectAccessible(page, "trash");
+  if (isMobile) {
+    await page.getByRole("button", { name: "More" }).click();
+    await expect(page.getByRole("navigation", { name: "More" })).toBeVisible();
+    await expectAccessible(page, "More menu");
+  }
 });
 
 test("meals", async ({ page }) => {

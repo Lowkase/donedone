@@ -105,7 +105,7 @@ test("pin to Home, move to trash and restore", async ({ page }) => {
   await expect(page).toHaveURL(/\/lists$/);
   await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveCount(0);
 
-  await visit(page, "/lists/trash");
+  await visit(page, "/trash");
   await page
     .getByRole("listitem")
     .filter({ hasText: name })

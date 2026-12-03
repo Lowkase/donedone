@@ -30,7 +30,7 @@ src/
     (auth)/sign-in/            Google sign-in, "not invited" page
     (app)/                     authenticated shell: tab bar / sidebar
       page.tsx                 Home
-      shopping/ meals/ recipes/ lists/ settings/
+      shopping/ meals/ recipes/ lists/ trash/ settings/
     manifest.ts                PWA manifest
   features/                    one folder per module
     lists/ recipes/ meals/ household/

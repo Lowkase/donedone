@@ -3,7 +3,9 @@ import {
   CalendarDays,
   House,
   ListChecks,
+  Settings,
   ShoppingCart,
+  Trash2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -23,6 +25,18 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/recipes", label: "Recipes", icon: BookOpen, accent: "amber" },
   { href: "/lists", label: "Lists", icon: ListChecks },
 ];
+
+/**
+ * Less-used places. Phones reach them through the "More" tab, so new modules
+ * can join here without the tab bar growing; the sidebar lists the ones that
+ * aren't already in the account menu.
+ */
+export const MORE_ITEMS: NavItem[] = [
+  { href: "/trash", label: "Trash", icon: Trash2 },
+  { href: "/settings", label: "Settings", icon: Settings },
+];
+
+export const SIDEBAR_MORE_ITEMS = MORE_ITEMS.filter((item) => item.href !== "/settings");
 
 export function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);

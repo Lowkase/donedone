@@ -1,10 +1,9 @@
 "use client";
 
-import { RotateCcw, Trash2 } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { EmptyState } from "@/components/empty-state";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,11 +38,7 @@ export function TrashList({ lists }: { lists: TrashedList[] }) {
   const [pending, startTransition] = useTransition();
   const [deleting, setDeleting] = useState<TrashedList | null>(null);
 
-  if (!lists.length) {
-    return (
-      <EmptyState icon={Trash2} title="Trash is empty" description="Deleted lists show up here." />
-    );
-  }
+  if (!lists.length) return null;
 
   return (
     <>

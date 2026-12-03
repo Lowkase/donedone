@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -26,13 +26,6 @@ export default function RecipesPage() {
       <Suspense fallback={<PageSkeleton />}>
         <Recipes />
       </Suspense>
-      <Link
-        href="/recipes/trash"
-        className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-      >
-        <Trash2 aria-hidden="true" className="size-4" />
-        Trash
-      </Link>
     </>
   );
 }

@@ -1,10 +1,9 @@
 "use client";
 
-import { BookOpen, RotateCcw, Trash2 } from "lucide-react";
+import { BookOpen, RotateCcw } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { EmptyState } from "@/components/empty-state";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,15 +35,7 @@ export function RecipeTrash({ recipes }: { recipes: TrashedRecipe[] }) {
   const [pending, startTransition] = useTransition();
   const [deleting, setDeleting] = useState<TrashedRecipe | null>(null);
 
-  if (!recipes.length) {
-    return (
-      <EmptyState
-        icon={Trash2}
-        title="Trash is empty"
-        description="Deleted recipes show up here."
-      />
-    );
-  }
+  if (!recipes.length) return null;
 
   return (
     <>

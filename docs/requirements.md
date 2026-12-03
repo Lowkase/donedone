@@ -57,7 +57,8 @@ One system, three kinds (D19):
 
 ## Platform and experience
 
-- Responsive, mobile-first; bottom tab bar on phones (Home · Shopping · Meals · Recipes · Lists), sidebar on tablet and desktop. (D22)
+- Responsive, mobile-first; bottom tab bar on phones (Home · Shopping · Meals · Recipes · Lists · More), sidebar on tablet and desktop. (D22, D68)
+- One Trash page for deleted lists and recipes, in the main navigation: under "More" on phones, in the sidebar on larger screens. (D68)
 - Installable PWA, no offline mode, no caching of private data. (D28) An offline banner shows when there's no connection, and failed saves say so. (D62)
 - Light mode only. (D27)
 - WCAG 2.2 AA, checked automatically on every screen. (D61)

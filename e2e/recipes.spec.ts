@@ -137,7 +137,7 @@ test("edit, add a photo, trash and restore", async ({ page }) => {
   await page.getByRole("button", { name: "Recipe options" }).click();
   await page.getByRole("menuitem", { name: "Move to trash" }).click();
   await expect(page).toHaveURL(/\/recipes$/);
-  await visit(page, "/recipes/trash");
+  await visit(page, "/trash");
   await page
     .getByRole("listitem")
     .filter({ hasText: title })

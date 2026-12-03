@@ -12,6 +12,23 @@ test("an admin signs in, navigates, and manages invites", async ({ page, isMobil
   await expect(nav.getByRole("link", { name: "Recipes" })).toHaveAttribute("aria-current", "page");
   if (isMobile) await expect(nav).toHaveClass(/fixed/);
 
+  // Trash: in the sidebar on larger screens, behind "More" on phones (D68).
+  if (isMobile) {
+    await nav.getByRole("button", { name: "More" }).click();
+    await page
+      .getByRole("navigation", { name: "More" })
+      .getByRole("link", { name: "Trash" })
+      .click();
+    await expect(nav.getByRole("button", { name: "More" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  } else {
+    await nav.getByRole("link", { name: "Trash" }).click();
+    await expect(nav.getByRole("link", { name: "Trash" })).toHaveAttribute("aria-current", "page");
+  }
+  await expect(page.getByRole("heading", { level: 1, name: "Trash" })).toBeVisible();
+
   await visit(page, "/settings");
   await expect(page.getByRole("heading", { name: "Members" })).toBeVisible();
 
