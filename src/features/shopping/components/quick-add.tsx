@@ -36,7 +36,7 @@ export function QuickAdd({ variant }: { variant: "card" | "sidebar" }) {
           onClick={() => setOpen(true)}
           // No data-icon here: its extra left padding would push the icon off
           // centre in the icon-only rail (md); lg restores the same padding.
-          className="w-full md:size-11 md:px-0 lg:h-11 lg:w-full lg:pr-4 lg:pl-3"
+          className="h-11 w-full md:px-0 lg:pr-4 lg:pl-3"
           aria-label="Add to shopping list"
         >
           <Plus aria-hidden="true" className="md:mx-auto lg:mx-0" />
