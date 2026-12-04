@@ -1,7 +1,6 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -18,31 +17,15 @@ import type { Store } from "../queries";
 import { StorePicker } from "./store-picker";
 
 /**
- * Add to the shopping list without opening it (D40, D69): an "Add" button on
- * Home's shopping card, and a sidebar button on larger screens. Hidden on the
- * shopping page itself, which has its own add box.
+ * Add to the shopping list without opening it (D40, D69, D70): the "Add"
+ * button on Home's shopping list card, on every screen size.
  */
-export function QuickAdd({ variant }: { variant: "card" | "sidebar" }) {
-  const pathname = usePathname();
+export function QuickAdd() {
   const [open, setOpen] = useState(false);
-  if (pathname.startsWith("/shopping")) return null;
 
   return (
     <>
-      {variant === "card" ? (
-        <QuickAddCardButton onClick={() => setOpen(true)} />
-      ) : (
-        <Button
-          onClick={() => setOpen(true)}
-          // No data-icon here: its extra left padding would push the icon off
-          // centre in the icon-only rail (md); lg restores the same padding.
-          className="h-11 w-full md:px-0 lg:pr-4 lg:pl-3"
-          aria-label="Add to shopping list"
-        >
-          <Plus aria-hidden="true" className="md:mx-auto lg:mx-0" />
-          <span className="md:sr-only lg:not-sr-only">Add to shopping</span>
-        </Button>
-      )}
+      <QuickAddCardButton onClick={() => setOpen(true)} />
       <ResponsiveSheet open={open} onOpenChange={setOpen} title="Add to shopping list">
         {open ? <QuickAddForm onDone={() => setOpen(false)} /> : null}
       </ResponsiveSheet>
@@ -50,13 +33,11 @@ export function QuickAdd({ variant }: { variant: "card" | "sidebar" }) {
   );
 }
 
-/** Also the Suspense fallback on Home, so the card doesn't shift when it streams in. */
-export function QuickAddCardButton({ onClick }: { onClick?: () => void }) {
+function QuickAddCardButton({ onClick }: { onClick: () => void }) {
   return (
     <Button
       variant="outline"
       onClick={onClick}
-      disabled={!onClick}
       aria-label="Add to shopping list"
       className="shrink-0"
     >

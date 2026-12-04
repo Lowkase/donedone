@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
 import { OfflineBanner } from "@/components/offline-banner";
-import { QuickAdd } from "@/features/shopping/components/quick-add";
 
 import { Logo, LogoMark } from "./logo";
 import { SidebarNav, SidebarNavLinks } from "./sidebar-nav";
@@ -36,11 +35,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Suspense fallback={<SidebarNavLinks pathname={null} />}>
           <SidebarNav />
         </Suspense>
-        <div className="mt-4">
-          <Suspense>
-            <QuickAdd variant="sidebar" />
-          </Suspense>
-        </div>
         <div className="mt-auto">
           <Suspense fallback={<UserMenuSkeleton showName />}>
             <UserMenu showName />

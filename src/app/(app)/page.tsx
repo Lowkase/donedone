@@ -13,7 +13,7 @@ import { getWeek } from "@/features/meals/queries";
 import { RecipeCard } from "@/features/recipes/components/recipe-card";
 import { getRecipes } from "@/features/recipes/queries";
 import { dayLabel, weekStart } from "@/features/meals/week";
-import { QuickAdd, QuickAddCardButton } from "@/features/shopping/components/quick-add";
+import { QuickAdd } from "@/features/shopping/components/quick-add";
 import { getShoppingSummary } from "@/features/shopping/queries";
 import { getCurrentMember } from "@/lib/auth";
 import { today } from "@/lib/today";
@@ -99,9 +99,7 @@ async function Home() {
             </span>
           </span>
         </Link>
-        <Suspense fallback={<QuickAddCardButton />}>
-          <QuickAdd variant="card" />
-        </Suspense>
+        <QuickAdd />
       </div>
       {pinned.length ? (
         <section aria-labelledby="pinned-heading" className="space-y-2">
