@@ -64,7 +64,7 @@ committed; values live in the Supabase, Vercel and GitHub dashboards.
 
 ### Supabase (once)
 
-1. Create a project (region: Canada Central recommended; the current one is in US East, see D67). Keep the database password in a password manager.
+1. Create a project (the current one is in US East, D67). Keep the database password in a password manager.
 2. Apply the schema from this repo: `pnpm exec supabase login`, then
    `pnpm exec supabase link --project-ref <ref>` and `pnpm exec supabase db push --remote`.
    (`db push` never runs `seed.sql`.)
