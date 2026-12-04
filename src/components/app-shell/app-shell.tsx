@@ -66,15 +66,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-[calc(var(--tab-bar-height)+var(--safe-bottom)+5.5rem)] outline-none sm:px-6 md:pb-10 lg:px-8 lg:pt-10"
+          className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-[calc(var(--tab-bar-height)+var(--safe-bottom)+1.5rem)] outline-none sm:px-6 md:pb-10 lg:px-8 lg:pt-10"
         >
           {children}
         </main>
       </div>
 
-      <Suspense>
-        <QuickAdd variant="fab" />
-      </Suspense>
       <Suspense fallback={<TabBarLinks pathname={null} />}>
         <TabBar />
       </Suspense>

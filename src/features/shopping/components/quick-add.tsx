@@ -18,26 +18,19 @@ import type { Store } from "../queries";
 import { StorePicker } from "./store-picker";
 
 /**
- * Add to the shopping list from anywhere (D40): a floating button on phones,
- * a sidebar button on larger screens. Hidden on the shopping page itself,
- * which has its own add box.
+ * Add to the shopping list without opening it (D40, D69): an "Add" button on
+ * Home's shopping card, and a sidebar button on larger screens. Hidden on the
+ * shopping page itself, which has its own add box.
  */
-export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
+export function QuickAdd({ variant }: { variant: "card" | "sidebar" }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   if (pathname.startsWith("/shopping")) return null;
 
   return (
     <>
-      {variant === "fab" ? (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Add to shopping list"
-          className="fixed right-4 bottom-[calc(var(--tab-bar-height)+var(--safe-bottom)+1rem)] z-20 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-overlay transition-colors hover:bg-primary-hover focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none md:hidden"
-        >
-          <Plus aria-hidden="true" className="size-6" />
-        </button>
+      {variant === "card" ? (
+        <QuickAddCardButton onClick={() => setOpen(true)} />
       ) : (
         <Button
           onClick={() => setOpen(true)}
@@ -52,6 +45,22 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
         {open ? <QuickAddForm onDone={() => setOpen(false)} /> : null}
       </ResponsiveSheet>
     </>
+  );
+}
+
+/** Also the Suspense fallback on Home, so the card doesn't shift when it streams in. */
+export function QuickAddCardButton({ onClick }: { onClick?: () => void }) {
+  return (
+    <Button
+      variant="outline"
+      onClick={onClick}
+      disabled={!onClick}
+      aria-label="Add to shopping list"
+      className="shrink-0"
+    >
+      <Plus aria-hidden="true" data-icon="inline-start" />
+      Add
+    </Button>
   );
 }
 

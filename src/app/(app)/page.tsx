@@ -13,6 +13,7 @@ import { getWeek } from "@/features/meals/queries";
 import { RecipeCard } from "@/features/recipes/components/recipe-card";
 import { getRecipes } from "@/features/recipes/queries";
 import { dayLabel, weekStart } from "@/features/meals/week";
+import { QuickAdd, QuickAddCardButton } from "@/features/shopping/components/quick-add";
 import { getShoppingSummary } from "@/features/shopping/queries";
 import { getCurrentMember } from "@/lib/auth";
 import { today } from "@/lib/today";
@@ -81,22 +82,27 @@ async function Home() {
           })}
         </ul>
       </section>
-      <Link
-        href="/shopping"
-        className="mb-6 flex items-center gap-4 rounded-xl border bg-card p-4 shadow-xs transition-colors hover:border-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-      >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue">
-          <ShoppingCart aria-hidden="true" className="size-5" strokeWidth={1.75} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Shopping list</span>
-          <span className="block truncate text-sm text-muted-foreground">
-            {shopping.open === 0
-              ? "Nothing to buy"
-              : `${shopping.open} to get · ${shopping.preview.join(", ")}`}
+      <div className="mb-6 flex items-center gap-2 rounded-xl border bg-card p-2 pr-3 shadow-xs transition-colors has-[a:hover]:border-foreground/20">
+        <Link
+          href="/shopping"
+          className="flex min-w-0 flex-1 items-center gap-4 rounded-lg p-2 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue">
+            <ShoppingCart aria-hidden="true" className="size-5" strokeWidth={1.75} />
           </span>
-        </span>
-      </Link>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Shopping list</span>
+            <span className="block truncate text-sm text-muted-foreground">
+              {shopping.open === 0
+                ? "Nothing to buy"
+                : `${shopping.open} to get · ${shopping.preview.join(", ")}`}
+            </span>
+          </span>
+        </Link>
+        <Suspense fallback={<QuickAddCardButton />}>
+          <QuickAdd variant="card" />
+        </Suspense>
+      </div>
       {pinned.length ? (
         <section aria-labelledby="pinned-heading" className="space-y-2">
           <h2 id="pinned-heading" className="text-sm font-semibold text-muted-foreground">

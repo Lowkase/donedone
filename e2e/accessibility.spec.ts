@@ -59,10 +59,7 @@ test("lists", async ({ page }) => {
 
 test("shopping and quick add", async ({ page }) => {
   await signIn(page, "admin");
-  await page
-    .getByRole("button", { name: "Add to shopping list" })
-    .filter({ visible: true })
-    .click();
+  await page.getByRole("main").getByRole("button", { name: "Add to shopping list" }).click();
   await expectAccessible(page, "quick add sheet");
   await visit(page, "/shopping");
   await addWithBar(page, "2 L milk");

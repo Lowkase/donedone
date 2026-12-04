@@ -28,7 +28,7 @@ One system, three kinds (D19):
 ## Shopping
 
 - One shared shopping list for the household, across all stores. (D15)
-- Quick add from anywhere in the app (name, then optional amount and store): floating button on phones, sidebar button on larger screens (D50).
+- Quick add without opening the list (name, then optional amount and store): an "Add" button on Home's shopping card, and a sidebar button on larger screens available from any page (D50, D69).
 - Optional store tag per item, created on the spot; filter by store for midweek trips, and items added while filtered get that store. Flat list, no aisle grouping. (D20, D47, D48)
 - Tick items while shopping; "clear ticked" afterwards.
 - Changes appear live on other members' phones. (D25)

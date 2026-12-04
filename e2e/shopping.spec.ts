@@ -60,10 +60,8 @@ test("shopping: changes appear live for everyone in the household", async ({ bro
 test("quick add from Home puts items on the shopping list", async ({ page }) => {
   await signIn(page, "admin");
   const bananas = `bananas ${Date.now()}`;
-  await page
-    .getByRole("button", { name: "Add to shopping list" })
-    .filter({ visible: true })
-    .click();
+  // The Add button on Home's shopping card (D69); larger screens also have one in the sidebar.
+  await page.getByRole("main").getByRole("button", { name: "Add to shopping list" }).click();
   await page.getByLabel("Item").fill(bananas);
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByText(`Added ${bananas} to the shopping list`)).toBeVisible();
