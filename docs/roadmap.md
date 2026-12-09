@@ -52,6 +52,12 @@ Supabase production project (Google provider, invite trigger, storage policies),
 
 **Status (2026-11-30):** live at https://donedone-two.vercel.app. Owner signed in on iPhone; first production backup restored locally with matching data. Remaining: the second member's invite and sign-in.
 
+## Phase 8 — Shopping categories ✅ (2026-12-09)
+
+The shopping list grouped by category in store-walk order, guessed from each item's name, with the household's corrections remembered (D72).
+
+**Done when:** new items land in the right group without any extra taps, a moved item stays moved for everyone, and other households can't see the choices (pgTAP).
+
 ## Afterwards
 
 Use it for a few weeks, then decide on: Claude API dictation for inventory (D13), dark mode, and the next module from [future-modules.md](future-modules.md).

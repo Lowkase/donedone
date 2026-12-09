@@ -551,6 +551,36 @@ export type Database = {
           },
         ];
       };
+      shopping_categories: {
+        Row: {
+          category: Database["public"]["Enums"]["shopping_category"];
+          household_id: string;
+          item_key: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category: Database["public"]["Enums"]["shopping_category"];
+          household_id: string;
+          item_key: string;
+          updated_at?: string;
+        };
+        Update: {
+          category?: Database["public"]["Enums"]["shopping_category"];
+          household_id?: string;
+          item_key?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shopping_categories_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       stores: {
         Row: {
           created_at: string;
@@ -597,6 +627,18 @@ export type Database = {
     Enums: {
       household_role: "admin" | "member";
       list_kind: "checklist" | "inventory" | "shopping";
+      shopping_category:
+        | "produce"
+        | "bakery"
+        | "deli"
+        | "meat"
+        | "dairy"
+        | "pantry"
+        | "snacks"
+        | "frozen"
+        | "household"
+        | "personal"
+        | "other";
       visibility: "private" | "shared";
     };
     CompositeTypes: {
@@ -714,6 +756,19 @@ export const Constants = {
     Enums: {
       household_role: ["admin", "member"],
       list_kind: ["checklist", "inventory", "shopping"],
+      shopping_category: [
+        "produce",
+        "bakery",
+        "deli",
+        "meat",
+        "dairy",
+        "pantry",
+        "snacks",
+        "frozen",
+        "household",
+        "personal",
+        "other",
+      ],
       visibility: ["private", "shared"],
     },
   },

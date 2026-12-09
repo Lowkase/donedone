@@ -34,6 +34,42 @@ test("shopping: add with an amount, tag a store and filter by it", async ({ page
   await expect(page.getByText(store, { exact: true }).filter({ visible: true })).toHaveCount(2);
 });
 
+test("shopping: grouped by category in store order, and moves are remembered", async ({ page }) => {
+  await signIn(page, "admin");
+  await visit(page, "/shopping");
+  const stamp = Date.now();
+  const bananas = `e2e bananas ${stamp}`;
+  const chips = `e2e chips ${stamp}`;
+  const section = (name: string) => page.getByRole("region", { name, exact: true });
+
+  await addWithBar(page, bananas);
+  await addWithBar(page, chips);
+  await expect(section("Produce").getByRole("button", { name: bananas })).toBeVisible();
+  await expect(section("Snacks and drinks").getByRole("button", { name: chips })).toBeVisible();
+
+  // Produce comes before snacks, as in the store (D72).
+  const headings = await page.getByRole("heading", { level: 2 }).allTextContents();
+  expect(headings.indexOf("Produce")).toBeLessThan(headings.indexOf("Snacks and drinks"));
+
+  // Move the chips to Pantry; the household remembers it for next time.
+  await expect(page.getByRole("checkbox", { name: `Tick ${chips}` })).toBeEnabled();
+  await item(page, chips).click();
+  await page.getByLabel("Category").selectOption({ label: "Pantry" });
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(section("Pantry").getByRole("button", { name: chips })).toBeVisible();
+
+  await page.getByRole("checkbox", { name: `Tick ${chips}` }).click();
+  await page.getByRole("button", { name: "Clear ticked" }).click();
+  await expect(item(page, chips)).toHaveCount(0);
+  await addWithBar(page, chips);
+  await expect(section("Pantry").getByRole("button", { name: chips })).toBeVisible();
+
+  // Ticked items leave their category for "In the cart".
+  await page.getByRole("checkbox", { name: `Tick ${bananas}` }).click();
+  await expect(section("Produce").getByRole("button", { name: bananas })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /^In the cart/ })).toBeVisible();
+});
+
 test("shopping: changes appear live for everyone in the household", async ({ browser }) => {
   const alexPage = await browser.newPage();
   const samPage = await browser.newPage();

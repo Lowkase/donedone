@@ -7,19 +7,25 @@ import { FormField } from "@/components/form-field";
 import { ResponsiveSheet } from "@/components/responsive-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 
+import { CATEGORIES, type Category } from "@/features/shopping/categories";
 import { StorePicker } from "@/features/shopping/components/store-picker";
 import type { Store } from "@/features/shopping/queries";
 
 import type { ListItem } from "../queries";
 
-type Fields = Pick<ListItem, "name" | "amount" | "note"> & { storeId?: string | null };
+type Fields = Pick<ListItem, "name" | "amount" | "note"> & {
+  storeId?: string | null;
+  category?: Category;
+};
 
 export function ItemEditor({
   item,
   showAmount,
   stores,
+  category,
   onClose,
   onSave,
   onDelete,
@@ -28,6 +34,8 @@ export function ItemEditor({
   showAmount: boolean;
   /** Shopping items: show the store picker. */
   stores?: Store[];
+  /** Shopping items: the item's current category, shown as a picker. */
+  category?: Category;
   onClose: () => void;
   onSave: (item: ListItem, fields: Fields) => void;
   onDelete: (item: ListItem) => void;
@@ -44,6 +52,7 @@ export function ItemEditor({
           item={item}
           showAmount={showAmount}
           stores={stores}
+          category={category}
           onSave={(fields) => {
             onSave(item, fields);
             onClose();
@@ -62,12 +71,14 @@ function EditorForm({
   item,
   showAmount,
   stores,
+  category: initialCategory,
   onSave,
   onDelete,
 }: {
   item: ListItem;
   showAmount: boolean;
   stores?: Store[];
+  category?: Category;
   onSave: (fields: Fields) => void;
   onDelete: () => void;
 }) {
@@ -76,6 +87,7 @@ function EditorForm({
   const [note, setNote] = useState(item.note ?? "");
   const [storeId, setStoreId] = useState(item.storeId);
   const [storeOptions, setStoreOptions] = useState(stores ?? []);
+  const [category, setCategory] = useState(initialCategory);
 
   const [error, setError] = useState<string>();
 
@@ -87,6 +99,7 @@ function EditorForm({
       amount: amount.trim() || null,
       note: note.trim() || null,
       ...(stores ? { storeId } : {}),
+      ...(category ? { category } : {}),
     });
   }
 
@@ -116,6 +129,23 @@ function EditorForm({
               maxLength={40}
               autoComplete="off"
             />
+          )}
+        </FormField>
+      ) : null}
+      {category ? (
+        <FormField id="itemCategory" label="Category">
+          {(props) => (
+            <NativeSelect
+              {...props}
+              value={category}
+              onChange={(e) => setCategory(e.target.value as Category)}
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </NativeSelect>
           )}
         </FormField>
       ) : null}

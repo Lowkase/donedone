@@ -2,7 +2,9 @@
 
 import { ShoppingCart } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
+
+import { toast } from "sonner";
 
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
@@ -22,12 +24,14 @@ import {
   TickBox,
   useListMutations,
 } from "@/features/lists/components/item-parts";
-import { parsePastedList } from "@/features/lists/paste-import";
+import { itemKey, parsePastedList } from "@/features/lists/paste-import";
 import type { ListItem } from "@/features/lists/queries";
 import { createClient } from "@/lib/supabase/client";
 import { safely } from "@/lib/safe-action";
 import { cn } from "@/lib/utils";
 
+import { setShoppingCategory } from "../actions";
+import { CATEGORIES, categoryFor, type Category, type RememberedCategories } from "../categories";
 import type { Shopping } from "../queries";
 
 /** "all", a store id, or "none" for items without a store. */
@@ -38,6 +42,13 @@ export function ShoppingView({ shopping }: { shopping: Shopping }) {
   const { items, run } = useListMutations(shopping.items);
   const [editing, setEditing] = useState<ListItem | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
+  const [remembered, remember] = useOptimistic(
+    shopping.categories,
+    (state: RememberedCategories, change: { key: string; category: Category }) => ({
+      ...state,
+      [change.key]: change.category,
+    }),
+  );
   useLiveUpdates(listId, items);
 
   const storeName = new Map(stores.map((s) => [s.id, s.name]));
@@ -48,6 +59,11 @@ export function ShoppingView({ shopping }: { shopping: Shopping }) {
   const sorted = [...items].sort((a, b) => a.position - b.position);
   const open = sorted.filter((i) => !i.done && matches(i));
   const done = sorted.filter((i) => i.done && matches(i));
+  // Open items grouped in store-walk order (D72); empty groups are skipped.
+  const groups = CATEGORIES.map((c) => ({
+    ...c,
+    items: open.filter((i) => categoryFor(i.name, remembered) === c.id),
+  })).filter((g) => g.items.length);
   const openCount = (f: Filter) =>
     items.filter((i) => !i.done && (f === "all" || (f === "none" ? !i.storeId : i.storeId === f)))
       .length;
@@ -132,22 +148,30 @@ export function ShoppingView({ shopping }: { shopping: Shopping }) {
         />
       ) : null}
 
-      {open.length ? (
-        <ul className="mt-4 divide-y divide-border-faint rounded-xl border bg-card shadow-xs">
-          {open.map((item) => (
-            <li key={item.id} className="flex items-center gap-1 pr-3 pl-1">
-              <TickBox item={item} onChange={(checked) => toggle(item, checked)} />
-              <ItemText
-                item={item}
-                storeName={
-                  filter === "all" && item.storeId ? storeName.get(item.storeId) : undefined
-                }
-                onEdit={() => !isTemp(item.id) && setEditing(item)}
-              />
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {groups.map((group) => (
+        <section key={group.id} aria-labelledby={`category-${group.id}`} className="mt-5">
+          <h2
+            id={`category-${group.id}`}
+            className="mb-2 text-sm font-semibold text-muted-foreground"
+          >
+            {group.label}
+          </h2>
+          <ul className="divide-y divide-border-faint rounded-xl border bg-card shadow-xs">
+            {group.items.map((item) => (
+              <li key={item.id} className="flex items-center gap-1 pr-3 pl-1">
+                <TickBox item={item} onChange={(checked) => toggle(item, checked)} />
+                <ItemText
+                  item={item}
+                  storeName={
+                    filter === "all" && item.storeId ? storeName.get(item.storeId) : undefined
+                  }
+                  onEdit={() => !isTemp(item.id) && setEditing(item)}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
       {done.length ? (
         <section aria-labelledby="cart-heading" className="mt-6">
@@ -178,12 +202,21 @@ export function ShoppingView({ shopping }: { shopping: Shopping }) {
         item={editing}
         showAmount
         stores={stores}
+        category={editing ? categoryFor(editing.name, remembered) : undefined}
         onClose={() => setEditing(null)}
-        onSave={(item, fields) =>
+        onSave={(item, { category, ...fields }) => {
           run({ type: "update", id: item.id, fields }, () =>
             safely(() => updateItem(item.id, fields)),
-          )
-        }
+          );
+          // A category the person picked is remembered for this item name (D72).
+          if (category && category !== categoryFor(item.name, remembered)) {
+            startTransition(async () => {
+              remember({ key: itemKey(fields.name), category });
+              const result = await safely(() => setShoppingCategory(fields.name, category));
+              if (!result.ok) toast.error(result.message ?? "That didn’t save. Try again.");
+            });
+          }
+        }}
         onDelete={(item) =>
           run({ type: "remove", id: item.id }, () => safely(() => deleteItem(item.id)))
         }

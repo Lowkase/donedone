@@ -29,7 +29,8 @@ One system, three kinds (D19):
 
 - One shared shopping list for the household, across all stores. (D15)
 - Quick add without opening the list (name, then optional amount and store): an "Add" button on Home's shopping list card, on every screen size (D50, D69, D70).
-- Optional store tag per item, created on the spot; filter by store for midweek trips, and items added while filtered get that store. Flat list, no aisle grouping. (D20, D47, D48)
+- Optional store tag per item, created on the spot; filter by store for midweek trips, and items added while filtered get that store. No aisle grouping beyond categories. (D20, D47, D48)
+- Grouped by category in the order a store is walked: Produce, Bakery, Deli and prepared, Meat and seafood, Dairy and eggs, Pantry, Snacks and drinks, Frozen, Household and cleaning, Personal care and pharmacy, Other. Each item's category is guessed from its name; moving an item to another category is remembered for the household. Ticked items collect under "In the cart". (D72)
 - Tick items while shopping; "clear ticked" afterwards.
 - Changes appear live on other members' phones. (D25)
 
@@ -66,4 +67,4 @@ One system, three kinds (D19):
 
 ## Not in v1
 
-In-app AI, calendar, reminders and notifications, offline use, aisle grouping, assignment and due dates, inventory dates and thresholds, dark mode, sharing with specific members only. Future modules are listed in [future-modules.md](future-modules.md).
+In-app AI, calendar, reminders and notifications, offline use, per-store aisle order, assignment and due dates, inventory dates and thresholds, dark mode, sharing with specific members only. Future modules are listed in [future-modules.md](future-modules.md).
