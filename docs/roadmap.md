@@ -64,6 +64,12 @@ An admin picks which day the meal plan week starts on, for the whole household (
 
 **Done when:** the meal plan and Home's week follow the chosen day, and only admins can change it (pgTAP).
 
+## Phase 10 — Feedback and what's new ✅ (2026-12-09)
+
+A shared Feedback page for ideas, fixes and requests that coding sessions start from, and a once-per-person "What's new" popup after updates (D74, D75).
+
+**Done when:** members send feedback and see everyone's, only admins change status (pgTAP), and the popup shows once per person across devices.
+
 ## Afterwards
 
 Use it for a few weeks, then decide on: Claude API dictation for inventory (D13), dark mode, and the next module from [future-modules.md](future-modules.md).

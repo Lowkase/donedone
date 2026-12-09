@@ -88,6 +88,16 @@ Environment variables (Production): `NEXT_PUBLIC_SUPABASE_URL`,
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`. Never set
 `NEXT_PUBLIC_ENABLE_TEST_SIGN_IN`. Pushes to `main` deploy automatically.
 
+### Feedback and what's new
+
+Coding sessions start from the household's open feedback. Claude reads it with a read-only query, using your Supabase CLI login:
+
+```bash
+pnpm exec supabase db query --remote --read-only "select kind, status, created_at, body from public.feedback where status in ('new','planned') order by created_at"
+```
+
+After shipping, add a note at the top of `UPDATES` in `src/features/updates/updates.ts`; everyone sees it once.
+
 ### Schema changes later
 
 New migrations are applied with `pnpm exec supabase db push --remote` after CI passes.

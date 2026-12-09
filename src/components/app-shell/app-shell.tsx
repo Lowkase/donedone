@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
 import { OfflineBanner } from "@/components/offline-banner";
+import { WhatsNewGate } from "@/features/updates/components/whats-new-gate";
 
 import { Logo, LogoMark } from "./logo";
 import { SidebarNav, SidebarNavLinks } from "./sidebar-nav";
@@ -68,6 +69,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <Suspense fallback={<TabBarLinks pathname={null} />}>
         <TabBar />
+      </Suspense>
+      <Suspense fallback={null}>
+        <WhatsNewGate />
       </Suspense>
     </div>
   );

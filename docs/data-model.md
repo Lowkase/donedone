@@ -4,12 +4,12 @@ Status: **Approved** (2026-11-28). All tables live in Postgres (Supabase) with R
 
 ## Household and people
 
-| Table               | Key columns                                                                    | Notes                                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `profiles`          | `id` (= auth user id), `display_name`, `avatar_url`                            | Created when an invited user first signs in.                                                                     |
-| `households`        | `id`, `name`, `week_starts_on` (0 = Sunday … 6 = Saturday, admins set it; D73) |                                                                                                                  |
-| `household_members` | `household_id`, `user_id`, `role` (`admin` \| `member`)                        | Primary key on both ids; a user belongs to one household (D37). The last admin can't be removed or demoted.      |
-| `household_invites` | `id`, `household_id`, `email`, `role`, `invited_by`, `accepted_at`             | A trigger on new auth users rejects any email without a pending invite, then creates the profile and membership. |
+| Table               | Key columns                                                                                                       | Notes                                                                                                            |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `profiles`          | `id` (= auth user id), `display_name`, `avatar_url`, `last_seen_update` (newest "What's new" note dismissed, D75) | Created when an invited user first signs in.                                                                     |
+| `households`        | `id`, `name`, `week_starts_on` (0 = Sunday … 6 = Saturday, admins set it; D73)                                    |                                                                                                                  |
+| `household_members` | `household_id`, `user_id`, `role` (`admin` \| `member`)                                                           | Primary key on both ids; a user belongs to one household (D37). The last admin can't be removed or demoted.      |
+| `household_invites` | `id`, `household_id`, `email`, `role`, `invited_by`, `accepted_at`                                                | A trigger on new auth users rejects any email without a pending invite, then creates the profile and membership. |
 
 Supporting objects in the non-API `private` schema: `settings` (single row; `allow_email_auth`), membership helpers used by policies, and `create_household(name, admin_email)` for bootstrapping a household from the SQL editor.
 
@@ -40,6 +40,14 @@ Lists functions: `private.can_access_list` / `can_edit_list_items` (used by poli
 | Table               | Key columns                                                                         | Notes                                                                                                                                      |
 | ------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `meal_plan_entries` | `id`, `household_id`, `date`, `recipe_id` (nullable), `title`, `note`, `created_by` | One dinner per household per date (unique). The title is always stored; `recipe_id` optionally links a shared recipe (D57). Always shared. |
+
+## Feedback
+
+| Table      | Columns                                                                                                                          | Notes                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `feedback` | `id`, `household_id`, `kind` (request, fix, feedback), `body`, `status` (new, planned, done, declined), `created_by`, timestamps | Shared with the household. Only admins change status; only the author changes the text (D74). |
+
+"What's new" notes aren't in the database: they live in `src/features/updates/updates.ts` and ship with the code (D75).
 
 ## Storage
 

@@ -56,6 +56,12 @@ One system, three kinds (D19):
 
 - This week's dinners, shopping list count with a shortcut, pinned lists, a few "To try" recipes.
 
+## Feedback and what's new
+
+- A Feedback page (under "More" on phones, in the sidebar on larger screens) where anyone sends an idea or request, something that's not working, or other feedback. Everyone in the household sees all of it, grouped by status: New, Planned, Done, Won't do. Admins change the status; the author or an admin can delete. (D74)
+- Feedback feeds coding sessions: Claude reads open items from production with a read-only query and proposes chunks of work for the owner to approve. (D74)
+- After an update ships, a "What's new" popup shows each person the notes they haven't seen, once per person across devices. Notes are written with the code and approved by the owner; people who joined later don't get older notes. (D75)
+
 ## Platform and experience
 
 - Responsive, mobile-first; bottom tab bar on phones (Home · Shopping · Meals · Recipes · Lists · More), sidebar on tablet and desktop. (D22, D68)

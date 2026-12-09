@@ -23,6 +23,55 @@ export type Database = {
   };
   public: {
     Tables: {
+      feedback: {
+        Row: {
+          body: string;
+          created_at: string;
+          created_by: string | null;
+          household_id: string;
+          id: string;
+          kind: Database["public"]["Enums"]["feedback_kind"];
+          status: Database["public"]["Enums"]["feedback_status"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          created_by?: string | null;
+          household_id: string;
+          id?: string;
+          kind: Database["public"]["Enums"]["feedback_kind"];
+          status?: Database["public"]["Enums"]["feedback_status"];
+          updated_at?: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          created_by?: string | null;
+          household_id?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["feedback_kind"];
+          status?: Database["public"]["Enums"]["feedback_status"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "feedback_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "feedback_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       household_invites: {
         Row: {
           accepted_at: string | null;
@@ -370,6 +419,7 @@ export type Database = {
           created_at: string;
           display_name: string;
           id: string;
+          last_seen_update: string | null;
           updated_at: string;
         };
         ComputedFields: never;
@@ -378,6 +428,7 @@ export type Database = {
           created_at?: string;
           display_name: string;
           id: string;
+          last_seen_update?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -385,6 +436,7 @@ export type Database = {
           created_at?: string;
           display_name?: string;
           id?: string;
+          last_seen_update?: string | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -628,6 +680,8 @@ export type Database = {
       save_recipe: { Args: { ingredients: Json; recipe: Json }; Returns: string };
     };
     Enums: {
+      feedback_kind: "request" | "fix" | "feedback";
+      feedback_status: "new" | "planned" | "done" | "declined";
       household_role: "admin" | "member";
       list_kind: "checklist" | "inventory" | "shopping";
       shopping_category:
@@ -757,6 +811,8 @@ export const Constants = {
   },
   public: {
     Enums: {
+      feedback_kind: ["request", "fix", "feedback"],
+      feedback_status: ["new", "planned", "done", "declined"],
       household_role: ["admin", "member"],
       list_kind: ["checklist", "inventory", "shopping"],
       shopping_category: [

@@ -34,4 +34,9 @@ export default async function globalSetup() {
   // Tests rely on these roles; manual testing in the local app may have changed them.
   await admin.from("household_members").update({ role: "admin" }).eq("user_id", ids.admin!);
   await admin.from("household_members").update({ role: "member" }).eq("user_id", ids.member!);
+  // Keep the "What's new" popup out of the way; its own test turns it back on.
+  await admin
+    .from("profiles")
+    .update({ last_seen_update: "9999-12-31" })
+    .in("id", Object.values(ids));
 }

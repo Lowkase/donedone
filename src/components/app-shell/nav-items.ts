@@ -3,6 +3,7 @@ import {
   CalendarDays,
   House,
   ListChecks,
+  MessageSquarePlus,
   Settings,
   ShoppingCart,
   Trash2,
@@ -32,6 +33,7 @@ export const NAV_ITEMS: NavItem[] = [
  * aren't already in the account menu.
  */
 export const MORE_ITEMS: NavItem[] = [
+  { href: "/feedback", label: "Feedback", icon: MessageSquarePlus },
   { href: "/trash", label: "Trash", icon: Trash2 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

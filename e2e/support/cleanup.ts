@@ -38,6 +38,7 @@ export async function removeTestData(admin: SupabaseClient, userIds: string[]) {
   if (photos.length) await admin.storage.from("recipe-photos").remove(photos);
   await admin.from("recipes").delete().in("owner_id", userIds);
   await admin.from("list_items").delete().in("created_by", userIds);
+  await admin.from("feedback").delete().in("created_by", userIds);
   // Category choices remembered by tests use "e2e …" item names.
   await admin.from("shopping_categories").delete().like("item_key", "e2e %");
   await admin.from("meal_plan_entries").delete().in("created_by", userIds);

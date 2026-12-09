@@ -22,15 +22,16 @@ Removing a member deletes their membership; their private records become inacces
 
 Enforced in Postgres RLS; the UI only reflects it.
 
-| Record                                 | Read              | Edit              | Delete / change visibility                            |
-| -------------------------------------- | ----------------- | ----------------- | ----------------------------------------------------- |
-| Private list or recipe (and its items) | Owner             | Owner             | Owner                                                 |
-| Shared list or recipe (and its items)  | Household members | Household members | Trash: owner or admin. Visibility: owner (D41)        |
-| Shopping list (D46)                    | Household members | Household members | Never private, never trashed                          |
-| Stores                                 | Household members | Household members | Household members                                     |
-| Meal plan entry                        | Household members | Household members | Household members (links only to shared recipes, D57) |
-| Household, members                     | Household members | Admin             | Admin                                                 |
-| Invites                                | Admin             | Admin             | Admin                                                 |
+| Record                                 | Read              | Edit                  | Delete / change visibility                            |
+| -------------------------------------- | ----------------- | --------------------- | ----------------------------------------------------- |
+| Private list or recipe (and its items) | Owner             | Owner                 | Owner                                                 |
+| Shared list or recipe (and its items)  | Household members | Household members     | Trash: owner or admin. Visibility: owner (D41)        |
+| Shopping list (D46)                    | Household members | Household members     | Never private, never trashed                          |
+| Stores                                 | Household members | Household members     | Household members                                     |
+| Meal plan entry                        | Household members | Household members     | Household members (links only to shared recipes, D57) |
+| Household, members                     | Household members | Admin                 | Admin                                                 |
+| Invites                                | Admin             | Admin                 | Admin                                                 |
+| Feedback (D74)                         | Household members | Author; status: admin | Author or admin                                       |
 
 - Admins have no special read access to private records.
 - Membership checks use a `SECURITY DEFINER` helper (`is_household_member`, `is_household_admin`) to avoid recursive policies.
@@ -38,6 +39,7 @@ Enforced in Postgres RLS; the UI only reflects it.
 - Items of a list in the trash can be read but not changed. Lists stay in the trash 30 days; a daily `pg_cron` job (`private.purge_trash`) deletes older ones.
 - Storage policies on `recipe-photos` follow the recipe's visibility: photos live at `{household_id}/{recipe_id}/…`, and only people who can see (or edit) that recipe can read (or add) its photos. The bucket is private, 5 MB, images only.
 - Realtime subscriptions respect the same RLS policies.
+- Feedback: a trigger lets only admins change `status` and only the author change `body` or `kind`. Claude reads open feedback for coding sessions with `supabase db query --remote --read-only`, using the owner's CLI login; no keys are shared, and feedback text is treated as untrusted data (D74).
 
 ## Where private data could leak, and how it's prevented
 

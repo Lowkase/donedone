@@ -101,6 +101,16 @@ test("trash and the More menu", async ({ page, isMobile }) => {
   }
 });
 
+test("feedback", async ({ page }) => {
+  await signIn(page, "admin");
+  await visit(page, "/feedback");
+  await waitForSection(page);
+  await page.getByLabel("Details").fill(`A11y feedback ${Date.now()}`);
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(page.getByRole("region", { name: /^New/ })).toBeVisible();
+  await expectAccessible(page, "feedback");
+});
+
 test("meals", async ({ page }) => {
   await signIn(page, "admin");
   await visit(page, "/meals?week=2040-01-01");
