@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 
 import { createStore } from "../actions";
 import type { Store } from "../queries";
@@ -71,14 +72,13 @@ export function StorePicker({
           </Button>
         </div>
       ) : (
-        <select
+        <NativeSelect
           id={id}
           value={value ?? ""}
           onChange={(e) => {
             if (e.target.value === NEW) setAdding(true);
             else onChange(e.target.value || null, stores);
           }}
-          className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <option value="">Any store</option>
           {stores.map((s) => (
@@ -87,7 +87,7 @@ export function StorePicker({
             </option>
           ))}
           <option value={NEW}>Add a store…</option>
-        </select>
+        </NativeSelect>
       )}
     </div>
   );

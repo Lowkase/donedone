@@ -5,6 +5,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { idle } from "@/lib/action-result";
 import { useActionToast } from "@/lib/use-action-toast";
 
@@ -43,15 +44,10 @@ export function InviteForm() {
         </FormField>
         <FormField id="inviteRole" label="Role" className="sm:w-40">
           {(props) => (
-            <select
-              {...props}
-              name="role"
-              defaultValue="member"
-              className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-            >
+            <NativeSelect {...props} name="role" defaultValue="member">
               <option value="member">Member</option>
               <option value="admin">Admin</option>
-            </select>
+            </NativeSelect>
           )}
         </FormField>
       </div>
