@@ -67,7 +67,7 @@ export function RecipeBrowser({ recipes }: { recipes: RecipeSummary[] }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by name, ingredient or tag"
+          placeholder="Search recipes"
           className="pl-10"
           autoComplete="off"
         />

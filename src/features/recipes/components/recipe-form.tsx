@@ -194,7 +194,7 @@ function RecipeFields({ values, isNew }: { values: RecipeFormValues; isNew: bool
             name="ingredients"
             defaultValue={values.ingredients}
             rows={8}
-            placeholder={"2 cups flour\n1 tsp salt\n\nFor the glaze:\n1 cup icing sugar"}
+            placeholder="One ingredient per line"
           />
         )}
       </FormField>

@@ -27,6 +27,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -76,6 +77,8 @@
   --secondary-foreground: #18181b;
   --muted: #f4f4f5;
   --muted-foreground: #6b6b74;
+  /* Lightest grey that still meets 4.5:1 on white (D71). */
+  --placeholder: #76767f;
   --accent: #f4f4f5;
   --accent-foreground: #18181b;
   --destructive: #b91c1c;

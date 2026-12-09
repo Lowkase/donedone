@@ -173,7 +173,7 @@ function PasteImport({
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={8}
-          placeholder={"2 bags peas\nchili\npork tenderloin"}
+          placeholder="One item per line"
           className="min-h-40"
         />
       </div>

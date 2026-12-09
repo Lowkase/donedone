@@ -58,7 +58,7 @@ export function StorePicker({
                 if (name.trim()) add();
               }
             }}
-            placeholder="Costco"
+            placeholder="Store name"
             maxLength={40}
             autoComplete="off"
             autoFocus

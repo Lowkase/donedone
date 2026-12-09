@@ -18,6 +18,7 @@ Derived from the visual character of plurilogai.com (inspected 2026-11-28). We t
 - **Contrast:** the reference's blue (`#4880E6`) is about 3.9:1 on white, which fails WCAG AA for small text. We use a darker blue for text and keep the original only for tints.
 - **Text size:** the reference uses 11–12px for navigation and labels. An everyday phone app needs 16px for list items and inputs (16px also prevents iOS zooming in on focus) and at least 12px for metadata.
 - **Secondary text:** zinc-600 for readable paragraphs, zinc-500 only for metadata.
+- **Placeholders:** short and generic ("Add an item", "List name", "Search recipes"), never sample data; colour `--placeholder` (#76767f), the lightest grey that meets 4.5:1 (D71).
 
 ## Tokens
 

@@ -118,7 +118,7 @@ export function ShoppingView({ shopping }: { shopping: Shopping }) {
       ) : null}
 
       <AddItemBar
-        placeholder={activeStore ? `Add to ${activeStore.name}` : "Add an item, like 2 L milk"}
+        placeholder={activeStore ? `Add to ${activeStore.name}` : "Add an item"}
         onAdd={add}
       />
 

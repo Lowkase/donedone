@@ -36,7 +36,7 @@ export function InviteForm() {
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
-              placeholder="name@gmail.com"
+              placeholder="Email address"
               required
             />
           )}

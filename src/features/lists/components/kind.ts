@@ -7,7 +7,7 @@ export const KIND: Record<ListKind, { label: string; icon: LucideIcon; addPlaceh
   inventory: {
     label: "Inventory",
     icon: Refrigerator,
-    addPlaceholder: "Add an item, like 2 bags peas",
+    addPlaceholder: "Add an item",
   },
-  shopping: { label: "Shopping", icon: ShoppingCart, addPlaceholder: "Add an item, like 2 L milk" },
+  shopping: { label: "Shopping", icon: ShoppingCart, addPlaceholder: "Add an item" },
 };

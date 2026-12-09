@@ -91,7 +91,7 @@ function QuickAddForm({ onDone }: { onDone: () => void }) {
           id="quick-add-item"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="2 L milk"
+          placeholder="Add an item"
           autoComplete="off"
           enterKeyHint="send"
           maxLength={200}

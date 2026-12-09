@@ -47,7 +47,7 @@ function NewListForm() {
             required
             autoFocus
             autoComplete="off"
-            placeholder={kind === "inventory" ? "Freezer" : "Christmas gifts"}
+            placeholder="List name"
           />
         )}
       </FormField>

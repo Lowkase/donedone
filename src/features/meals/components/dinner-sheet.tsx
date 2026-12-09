@@ -151,7 +151,7 @@ function DinnerForm({
             setTitle(e.target.value);
             if (e.target.value) setRecipeId(null);
           }}
-          placeholder="Leftovers"
+          placeholder="Type a dinner"
           maxLength={150}
           autoComplete="off"
         />
@@ -178,7 +178,7 @@ function DinnerForm({
           id="dinner-note"
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Double batch for lunches"
+          placeholder="Add a note"
           maxLength={300}
           autoComplete="off"
         />
