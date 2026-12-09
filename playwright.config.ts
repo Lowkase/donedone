@@ -14,7 +14,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
-  use: { baseURL, trace: process.env.CI ? "retain-on-first-failure" : "on-first-retry" },
+  // Trace only retries: recording every test made WebKit (the iPhone project)
+  // several times slower and caused timeouts. A failure is retried with tracing on.
+  use: { baseURL, trace: "on-first-retry" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["iPhone 15"] } },

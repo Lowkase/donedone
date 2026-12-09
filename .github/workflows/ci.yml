@@ -75,7 +75,7 @@ jobs:
       - run: pnpm test:e2e
         env:
           CI: true
-      - name: Keep traces of failed attempts
+      - name: Keep traces of retried tests
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
