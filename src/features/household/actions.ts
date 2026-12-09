@@ -13,6 +13,7 @@ import {
   inviteSchema,
   memberIdSchema,
   roleChangeSchema,
+  weekStartSchema,
 } from "./schemas";
 
 // Every action authorizes itself; RLS is the final gate. A write that RLS
@@ -56,6 +57,25 @@ export async function renameHousehold(_: ActionResult, formData: FormData): Prom
   if (!data.length) return NOT_ALLOWED;
   refresh();
   return { ok: true, message: "Household renamed" };
+}
+
+/** Admins choose which day the meal plan week starts on (D73). */
+export async function setWeekStart(_: ActionResult, formData: FormData): Promise<ActionResult> {
+  const member = await getCurrentMember();
+  if (member.role !== "admin") return NOT_ALLOWED;
+  const parsed = weekStartSchema.safeParse({ weekStartsOn: formData.get("weekStartsOn") });
+  if (!parsed.success) return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("households")
+    .update({ week_starts_on: parsed.data.weekStartsOn })
+    .eq("id", member.householdId)
+    .select("id");
+  if (error) return FAILED;
+  if (!data.length) return NOT_ALLOWED;
+  refresh();
+  return { ok: true, message: "Week start saved" };
 }
 
 export async function inviteMember(_: ActionResult, formData: FormData): Promise<ActionResult> {

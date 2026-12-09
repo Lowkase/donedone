@@ -11,7 +11,9 @@ import { HouseholdNameForm } from "@/features/household/components/household-nam
 import { InviteForm } from "@/features/household/components/invite-form";
 import { MemberList } from "@/features/household/components/member-list";
 import { PendingInvites } from "@/features/household/components/pending-invites";
+import { WeekStartForm } from "@/features/household/components/week-start-form";
 import { getHouseholdMembers, getPendingInvites } from "@/features/household/queries";
+import { WEEKDAYS } from "@/features/meals/week";
 import { getCurrentMember } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -60,12 +62,26 @@ async function Settings() {
 
       <Section
         title="Household"
-        description={isAdmin ? undefined : "Only admins can rename the household or invite people."}
+        description={
+          isAdmin ? undefined : "Only admins can change household settings or invite people."
+        }
       >
         {isAdmin ? (
-          <HouseholdNameForm name={member.householdName} />
+          <div className="space-y-5">
+            <HouseholdNameForm name={member.householdName} />
+            <WeekStartForm weekStartsOn={member.weekStartsOn} />
+          </div>
         ) : (
-          <p className="font-medium">{member.householdName}</p>
+          <dl className="space-y-3">
+            <div>
+              <dt className="text-sm text-foreground-secondary">Name</dt>
+              <dd className="font-medium">{member.householdName}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-foreground-secondary">Meal plan week starts on</dt>
+              <dd className="font-medium">{WEEKDAYS[member.weekStartsOn] ?? "Sunday"}</dd>
+            </div>
+          </dl>
         )}
       </Section>
 

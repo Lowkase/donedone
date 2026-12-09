@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { signIn, visit, waitForSection } from "./support/accounts";
+import { localAdminClient, testAccountIds } from "./support/cleanup";
 
 /** A Sunday far in the future, different for every test run, so plans never collide. */
 function futureSunday() {
@@ -97,4 +98,35 @@ test("private recipes can't be planned", async ({ page }) => {
     .click();
   await page.getByLabel("Pick a recipe").fill(title);
   await expect(page.getByText("No matching recipes.")).toBeVisible();
+});
+
+test("an admin chooses which day the meal plan week starts on", async ({ page }) => {
+  // This changes the shared test household, so it always puts Sunday back.
+  const admin = localAdminClient();
+  const resetToSunday = async () => {
+    const ids = await testAccountIds(admin);
+    const { data } = await admin
+      .from("household_members")
+      .select("household_id")
+      .in("user_id", ids);
+    const households = [...new Set((data ?? []).map((m) => m.household_id as string))];
+    await admin.from("households").update({ week_starts_on: 0 }).in("id", households);
+  };
+
+  try {
+    await signIn(page, "admin");
+    await visit(page, "/settings");
+    const weekStart = page.getByLabel("Meal plan week starts on");
+    await weekStart.selectOption({ label: "Monday" });
+    await page.locator("form", { has: weekStart }).getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText("Week start saved")).toBeVisible();
+
+    // 2031-01-05 is a Sunday; its week now runs Monday Dec 30 to Sunday Jan 5.
+    await openWeek(page, "2031-01-05");
+    const days = page.getByRole("button", { name: /^(Plan|Change) dinner for / });
+    await expect(days.first()).toHaveAccessibleName(/Monday, December 30/);
+    await expect(days.last()).toHaveAccessibleName(/Sunday, January 5/);
+  } finally {
+    await resetToSunday();
+  }
 });

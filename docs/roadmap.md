@@ -58,6 +58,12 @@ The shopping list grouped by category in store-walk order, guessed from each ite
 
 **Done when:** new items land in the right group without any extra taps, a moved item stays moved for everyone, and other households can't see the choices (pgTAP).
 
+## Phase 9 — Meal plan week start ✅ (2026-12-09)
+
+An admin picks which day the meal plan week starts on, for the whole household (D73).
+
+**Done when:** the meal plan and Home's week follow the chosen day, and only admins can change it (pgTAP).
+
 ## Afterwards
 
 Use it for a few weeks, then decide on: Claude API dictation for inventory (D13), dark mode, and the next module from [future-modules.md](future-modules.md).

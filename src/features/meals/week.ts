@@ -1,6 +1,7 @@
 /**
- * Calendar dates as ISO strings ("2026-11-29"), with weeks running Sunday to
- * Saturday (D29). Arithmetic is done in UTC so it never shifts across time zones.
+ * Calendar dates as ISO strings ("2026-11-29"). Weeks start on the household's
+ * chosen day, Sunday by default (D29, D73). Arithmetic is done in UTC so it
+ * never shifts across time zones.
  */
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -19,9 +20,20 @@ export function addDays(iso: string, days: number) {
   return toIso(new Date(toDate(iso).getTime() + days * DAY_MS));
 }
 
-/** The Sunday on or before the date. */
-export function weekStart(iso: string) {
-  return addDays(iso, -toDate(iso).getUTCDay());
+/** Days of the week, numbered like getDay(): 0 is Sunday. */
+export const WEEKDAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+] as const;
+
+/** The first day of the week (0 = Sunday … 6 = Saturday) on or before the date. */
+export function weekStart(iso: string, firstDay = 0) {
+  return addDays(iso, -((toDate(iso).getUTCDay() - firstDay + 7) % 7));
 }
 
 export function weekDays(start: string) {

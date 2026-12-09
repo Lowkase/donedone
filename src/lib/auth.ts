@@ -15,6 +15,8 @@ export type CurrentMember = {
   avatarUrl: string | null;
   householdId: string;
   householdName: string;
+  /** First day of the meal plan week, 0 = Sunday (D73). */
+  weekStartsOn: number;
   role: HouseholdRole;
 };
 
@@ -35,7 +37,9 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember> => {
   const loadMembership = () =>
     supabase
       .from("household_members")
-      .select("role, household:households(id, name), profile:profiles(display_name, avatar_url)")
+      .select(
+        "role, household:households(id, name, week_starts_on), profile:profiles(display_name, avatar_url)",
+      )
       .eq("user_id", userId)
       .maybeSingle();
 
@@ -55,6 +59,7 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember> => {
     avatarUrl: membership.profile.avatar_url,
     householdId: membership.household.id,
     householdName: membership.household.name,
+    weekStartsOn: membership.household.week_starts_on,
     role: membership.role,
   };
 });

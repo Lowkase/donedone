@@ -121,17 +121,20 @@ export type Database = {
           created_at: string;
           id: string;
           name: string;
+          week_starts_on: number;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
           name: string;
+          week_starts_on?: number;
         };
         Update: {
           created_at?: string;
           id?: string;
           name?: string;
+          week_starts_on?: number;
         };
         Relationships: [];
       };

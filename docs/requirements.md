@@ -46,7 +46,7 @@ One system, three kinds (D19):
 
 ## Meal plan
 
-- Weekly view, Sunday to Saturday, one dinner per day. (D21, D29)
+- Weekly view, one dinner per day. The week starts on Sunday unless an admin picks another first day in Settings; it applies to the whole household. (D21, D29, D73)
 - A dinner is a recipe or free text ("Leftovers", "Takeout"), with an optional note.
 - Move between weeks; copy is not required in v1.
 - "Add ingredients to shopping list": show the recipe's ingredients, tick the ones needed, add them. (D30)

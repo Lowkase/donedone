@@ -10,6 +10,15 @@ describe("weeks", () => {
     expect(weekStart("2027-01-01")).toBe("2026-12-27");
   });
 
+  it("starts on the household's chosen day", () => {
+    // 2026-12-09 is a Wednesday.
+    expect(weekStart("2026-12-09", 1)).toBe("2026-12-07"); // Monday
+    expect(weekStart("2026-12-09", 3)).toBe("2026-12-09"); // Wednesday itself
+    expect(weekStart("2026-12-09", 4)).toBe("2026-12-03"); // Thursday before
+    expect(weekStart("2026-12-09", 6)).toBe("2026-12-05"); // Saturday
+    expect(weekStart("2027-01-01", 1)).toBe("2026-12-28"); // across a year
+  });
+
   it("list seven days and cross months and years", () => {
     expect(weekDays("2026-12-27")).toEqual([
       "2026-12-27",

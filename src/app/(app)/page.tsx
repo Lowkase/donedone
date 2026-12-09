@@ -29,12 +29,11 @@ export default function HomePage() {
 }
 
 async function Home() {
-  const now = await today();
-  const [member, pinned, shopping, week, recipes] = await Promise.all([
-    getCurrentMember(),
+  const [now, member] = await Promise.all([today(), getCurrentMember()]);
+  const [pinned, shopping, week, recipes] = await Promise.all([
     getPinnedLists(),
     getShoppingSummary(),
-    getWeek(weekStart(now)),
+    getWeek(weekStart(now, member.weekStartsOn)),
     getRecipes(),
   ]);
   const toTry = recipes.filter((r) => r.status === "to-try").slice(0, 4);
