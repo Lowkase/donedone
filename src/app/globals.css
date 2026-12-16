@@ -17,6 +17,8 @@
   --color-foreground: var(--foreground);
   --color-foreground-secondary: var(--foreground-secondary);
   --color-card: var(--card);
+  /* A list's sticky-note colour, or plain card white (D79). */
+  --color-list-surface: var(--list-surface, var(--card));
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);

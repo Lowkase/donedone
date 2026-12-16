@@ -187,3 +187,38 @@ test("expand a pinned list on Home and it stays expanded", async ({ page }) => {
   await card.getByRole("button", { name: "Show less" }).click();
   await expect(card.getByText("Six", { exact: true })).toHaveCount(0);
 });
+
+test("give a list a colour; it shows on the list and its card", async ({ page }) => {
+  await signIn(page, "admin");
+  const name = `Coloured ${Date.now()}`;
+  await createList(page, name, "Checklist");
+  await addItem(page, "Paint");
+  await expect(page.getByRole("button", { name: "Paint", exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "List options" }).click();
+  await page.getByRole("menuitem", { name: "Colour" }).click();
+  await page.getByRole("button", { name: "Yellow", exact: true }).click();
+  const yellow = "rgb(255, 246, 191)";
+  const items = page.getByRole("list").filter({ has: page.getByRole("button", { name: "Paint" }) });
+  await expect(items.getByRole("listitem").first()).toHaveCSS("background-color", yellow);
+
+  await visit(page, "/lists");
+  await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveCSS(
+    "background-color",
+    yellow,
+  );
+
+  // Back to no colour.
+  await page.getByRole("link", { name: new RegExp(name) }).click();
+  await page.getByRole("button", { name: "List options" }).click();
+  await page.getByRole("menuitem", { name: "Colour" }).click();
+  await expect(page.getByRole("button", { name: "Yellow", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "None", exact: true }).click();
+  await expect(items.getByRole("listitem").first()).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
+});

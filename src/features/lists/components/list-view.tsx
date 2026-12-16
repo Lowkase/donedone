@@ -28,6 +28,7 @@ import { VisibilityBadge } from "@/components/visibility-badge";
 import { cn } from "@/lib/utils";
 import { safely } from "@/lib/safe-action";
 
+import { listColorStyle } from "../colors";
 import {
   addItem,
   clearDoneItems,
@@ -105,7 +106,8 @@ export function ListView({ list }: { list: ListDetail }) {
   }
 
   return (
-    <>
+    // The list's colour tints its item cards (D79).
+    <div style={listColorStyle(list.color)}>
       <PageHeader
         eyebrow={kind.label}
         title={list.name}
@@ -142,7 +144,7 @@ export function ListView({ list }: { list: ListDetail }) {
 
       {open.length > 0 ? (
         isInventory ? (
-          <ul className="mt-4 divide-y divide-border-faint rounded-xl border bg-card shadow-xs">
+          <ul className="mt-4 divide-y divide-border-faint rounded-xl border bg-list-surface shadow-xs">
             {open.map((item) => (
               <li key={item.id} className="flex items-center gap-2 pr-1.5 pl-4">
                 <ItemText item={item} onEdit={() => !isTemp(item.id) && setEditing(item)} />
@@ -201,7 +203,7 @@ export function ListView({ list }: { list: ListDetail }) {
               Clear ticked
             </Button>
           </div>
-          <ul className="divide-y divide-border-faint rounded-xl border bg-card/70">
+          <ul className="divide-y divide-border-faint rounded-xl border bg-list-surface/70">
             {done.map((item) => (
               <li key={item.id} className="flex items-center gap-1 pr-2 pl-1">
                 <TickBox
@@ -232,7 +234,7 @@ export function ListView({ list }: { list: ListDetail }) {
           run({ type: "remove", id: item.id }, () => safely(() => deleteItem(item.id)))
         }
       />
-    </>
+    </div>
   );
 }
 
@@ -263,7 +265,7 @@ function SortableItems({
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
       <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
-        <ul className="mt-4 divide-y divide-border-faint rounded-xl border bg-card shadow-xs">
+        <ul className="mt-4 divide-y divide-border-faint rounded-xl border bg-list-surface shadow-xs">
           {items.map((item) => (
             <SortableRow key={item.id} item={item} onToggle={onToggle} onEdit={onEdit} />
           ))}
@@ -297,7 +299,7 @@ function SortableRow({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        "relative flex items-center bg-card pr-3 pl-0.5 first:rounded-t-xl last:rounded-b-xl",
+        "relative flex items-center bg-list-surface pr-3 pl-0.5 first:rounded-t-xl last:rounded-b-xl",
         isDragging && "z-10 shadow-overlay",
       )}
     >

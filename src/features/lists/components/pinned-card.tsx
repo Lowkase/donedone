@@ -8,6 +8,7 @@ import { VisibilityBadge } from "@/components/visibility-badge";
 
 import { setPinExpanded } from "../actions";
 import type { PinnedList } from "../queries";
+import { listColorStyle } from "../colors";
 import { KIND } from "./kind";
 
 /** Items a collapsed card shows. */
@@ -35,7 +36,10 @@ export function PinnedCard({ list }: { list: PinnedList }) {
   }
 
   return (
-    <div className="relative flex h-full flex-col rounded-xl border bg-card p-4 shadow-xs transition-colors has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50 has-[a:hover]:border-foreground/20">
+    <div
+      style={listColorStyle(list.color)}
+      className="relative flex h-full flex-col rounded-xl border bg-list-surface p-4 shadow-xs transition-colors has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50 has-[a:hover]:border-foreground/20"
+    >
       <span className="mb-3 flex items-center gap-2">
         <Icon aria-hidden="true" className="size-4 text-muted-foreground" strokeWidth={1.75} />
         <span className="text-xs font-semibold tracking-[0.02em] text-muted-foreground uppercase">

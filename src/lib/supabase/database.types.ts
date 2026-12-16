@@ -297,6 +297,7 @@ export type Database = {
       };
       lists: {
         Row: {
+          color: Database["public"]["Enums"]["list_color"] | null;
           created_at: string;
           deleted_at: string | null;
           deleted_by: string | null;
@@ -310,6 +311,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          color?: Database["public"]["Enums"]["list_color"] | null;
           created_at?: string;
           deleted_at?: string | null;
           deleted_by?: string | null;
@@ -322,6 +324,7 @@ export type Database = {
           visibility: Database["public"]["Enums"]["visibility"];
         };
         Update: {
+          color?: Database["public"]["Enums"]["list_color"] | null;
           created_at?: string;
           deleted_at?: string | null;
           deleted_by?: string | null;
@@ -686,6 +689,7 @@ export type Database = {
       feedback_kind: "request" | "fix" | "feedback";
       feedback_status: "new" | "planned" | "done" | "declined";
       household_role: "admin" | "member";
+      list_color: "yellow" | "orange" | "pink" | "purple" | "blue" | "green" | "teal" | "grey";
       list_kind: "checklist" | "inventory" | "shopping";
       shopping_category:
         | "produce"
@@ -817,6 +821,7 @@ export const Constants = {
       feedback_kind: ["request", "fix", "feedback"],
       feedback_status: ["new", "planned", "done", "declined"],
       household_role: ["admin", "member"],
+      list_color: ["yellow", "orange", "pink", "purple", "blue", "green", "teal", "grey"],
       list_kind: ["checklist", "inventory", "shopping"],
       shopping_category: [
         "produce",

@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
+import type { ListColor } from "./colors";
 import type { ListKind, Visibility } from "./schemas";
 
 export type ListSummary = {
@@ -14,6 +15,7 @@ export type ListSummary = {
   visibility: Visibility;
   isOwner: boolean;
   pinned: boolean;
+  color: ListColor | null;
   total: number;
   open: number;
 };
@@ -44,6 +46,7 @@ export type ListDetail = {
   /** Owner, or an admin for a shared list (D11). */
   canTrash: boolean;
   pinned: boolean;
+  color: ListColor | null;
   items: ListItem[];
 };
 
@@ -56,7 +59,7 @@ export async function getLists(): Promise<ListSummary[]> {
   const [{ data, error }, { data: pins }] = await Promise.all([
     supabase
       .from("lists")
-      .select("id, name, kind, visibility, owner_id, list_items(done)")
+      .select("id, name, kind, visibility, color, owner_id, list_items(done)")
       .eq("household_id", member.householdId)
       .neq("kind", "shopping")
       .is("deleted_at", null)
@@ -71,6 +74,7 @@ export async function getLists(): Promise<ListSummary[]> {
     name: l.name,
     kind: l.kind,
     visibility: l.visibility,
+    color: l.color,
     isOwner: l.owner_id === member.userId,
     pinned: pinned.has(l.id),
     total: l.list_items.length,
@@ -85,7 +89,7 @@ export async function getList(listId: string): Promise<ListDetail> {
     supabase
       .from("lists")
       .select(
-        "id, name, kind, visibility, owner_id, deleted_at, owner:profiles!lists_owner_id_fkey(display_name), list_items(id, name, amount, note, done, position, store_id)",
+        "id, name, kind, visibility, color, owner_id, deleted_at, owner:profiles!lists_owner_id_fkey(display_name), list_items(id, name, amount, note, done, position, store_id)",
       )
       .eq("id", listId)
       .maybeSingle(),
@@ -114,6 +118,7 @@ export async function getList(listId: string): Promise<ListDetail> {
     name: list.name,
     kind: list.kind,
     visibility: list.visibility,
+    color: list.color,
     ownerName: list.owner?.display_name ?? "Someone",
     isOwner,
     canTrash: isOwner || (list.visibility === "shared" && member.role === "admin"),
@@ -159,6 +164,7 @@ export type PinnedList = {
   name: string;
   kind: ListKind;
   visibility: Visibility;
+  color: ListColor | null;
   /** Every open item, in list order. */
   items: string[];
   /** Show all items on Home (D78). */
@@ -172,7 +178,7 @@ export async function getPinnedLists(): Promise<PinnedList[]> {
   const { data, error } = await supabase
     .from("list_pins")
     .select(
-      "position, expanded, list:lists(id, name, kind, visibility, deleted_at, list_items(name, done, position))",
+      "position, expanded, list:lists(id, name, kind, visibility, color, deleted_at, list_items(name, done, position))",
     )
     .eq("user_id", member.userId)
     .order("position")
@@ -192,6 +198,7 @@ export async function getPinnedLists(): Promise<PinnedList[]> {
         name: list.name,
         kind: list.kind,
         visibility: list.visibility,
+        color: list.color,
         items: open.map((i) => i.name),
         expanded,
       },

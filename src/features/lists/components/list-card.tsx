@@ -4,6 +4,7 @@ import Link from "next/link";
 import { VisibilityBadge } from "@/components/visibility-badge";
 
 import type { ListSummary } from "../queries";
+import { listColorStyle } from "../colors";
 import { KIND } from "./kind";
 
 function countLabel(list: ListSummary) {
@@ -17,7 +18,8 @@ export function ListCard({ list }: { list: ListSummary }) {
   return (
     <Link
       href={`/lists/${list.id}`}
-      className="group flex items-center gap-3 rounded-xl border bg-card p-4 shadow-xs transition-colors hover:border-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      style={listColorStyle(list.color)}
+      className="group flex items-center gap-3 rounded-xl border bg-list-surface p-4 shadow-xs transition-colors hover:border-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
       <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground-secondary">
         <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />

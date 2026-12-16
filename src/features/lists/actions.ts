@@ -8,6 +8,7 @@ import type { ActionResult } from "@/lib/action-result";
 import { getCurrentMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
+import { LIST_COLOR_IDS } from "./colors";
 import {
   createListSchema,
   importSchema,
@@ -62,6 +63,25 @@ export async function renameList(_: ActionResult, formData: FormData): Promise<A
   if (!data.length) return NOT_ALLOWED;
   refresh();
   return { ok: true, message: "List renamed" };
+}
+
+/** Sets a list's sticky-note colour, or none (D79). Same rules as renaming. */
+export async function setListColor(listId: string, color: string | null): Promise<ActionResult> {
+  await getCurrentMember();
+  const parsed = z
+    .object({ listId: id, color: z.enum(LIST_COLOR_IDS).nullable() })
+    .safeParse({ listId, color });
+  if (!parsed.success) return NOT_ALLOWED;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("lists")
+    .update({ color: parsed.data.color })
+    .eq("id", parsed.data.listId)
+    .select("id");
+  if (error) return fail(error);
+  if (!data.length) return NOT_ALLOWED;
+  refresh();
+  return { ok: true };
 }
 
 export async function setListVisibility(listId: string, visibility: Visibility) {

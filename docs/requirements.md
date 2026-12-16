@@ -23,6 +23,7 @@ One system, three kinds (D19):
 
 - Create, rename, delete lists; choose private/shared.
 - Pin lists to Home (per person).
+- Optional list colour from a fixed set of light sticky-note shades (Yellow, Orange, Pink, Purple, Blue, Green, Teal, Grey), or none. It tints the list's items, its card on Lists and its pinned card on Home; shared lists show the same colour to everyone. No custom colours. (D79)
 - No assignment, due dates, recurrence, subtasks or priorities in v1. (D17)
 
 ## Shopping

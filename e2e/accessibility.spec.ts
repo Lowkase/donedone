@@ -122,3 +122,33 @@ test("meals", async ({ page }) => {
     .click();
   await expectAccessible(page, "dinner sheet");
 });
+
+test("list colours keep text readable", async ({ page }) => {
+  test.slow(); // eight colours, each checked on the list and the Lists page
+  await signIn(page, "admin");
+  await visit(page, "/lists");
+  await page.getByRole("button", { name: "New list" }).first().click();
+  const name = `A11y colours ${Date.now()}`;
+  await page.getByLabel("Name").fill(name);
+  await page.getByRole("button", { name: "Create list" }).click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await addWithBar(page, "Open item");
+  await addWithBar(page, "Ticked item");
+  await page.getByRole("checkbox", { name: "Tick Ticked item" }).click();
+  await expect(page.getByRole("heading", { name: "Ticked (1)" })).toBeVisible();
+  const listUrl = page.url();
+
+  for (const colour of ["Yellow", "Orange", "Pink", "Purple", "Blue", "Green", "Teal", "Grey"]) {
+    await page.getByRole("button", { name: "List options" }).click();
+    await page.getByRole("menuitem", { name: "Colour" }).click();
+    await page.getByRole("button", { name: colour, exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Open item", exact: true })).toBeVisible();
+    await expectAccessible(page, `a ${colour.toLowerCase()} list`);
+    await visit(page, "/lists");
+    await expect(page.getByRole("link", { name: new RegExp(name) })).toBeVisible();
+    await expectAccessible(page, `Lists with a ${colour.toLowerCase()} list`);
+    await page.goto(listUrl);
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  }
+});

@@ -1,6 +1,16 @@
 "use client";
 
-import { Lock, MoreHorizontal, Pencil, Pin, PinOff, Trash2, Users } from "lucide-react";
+import {
+  Check,
+  Lock,
+  MoreHorizontal,
+  Palette,
+  Pencil,
+  Pin,
+  PinOff,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -30,7 +40,15 @@ import { idle, type ActionResult } from "@/lib/action-result";
 import { safely } from "@/lib/safe-action";
 import { useActionToast } from "@/lib/use-action-toast";
 
-import { renameList, restoreList, setListVisibility, setPinned, trashList } from "../actions";
+import {
+  renameList,
+  restoreList,
+  setListColor,
+  setListVisibility,
+  setPinned,
+  trashList,
+} from "../actions";
+import { LIST_COLORS, type ListColor } from "../colors";
 import type { ListDetail } from "../queries";
 
 function report(result: ActionResult) {
@@ -43,6 +61,7 @@ export function ListMenu({ list }: { list: ListDetail }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [renaming, setRenaming] = useState(false);
+  const [colouring, setColouring] = useState(false);
   const [confirmPrivate, setConfirmPrivate] = useState(false);
 
   function moveToTrash() {
@@ -77,6 +96,10 @@ export function ListMenu({ list }: { list: ListDetail }) {
           <DropdownMenuItem onClick={() => setRenaming(true)}>
             <Pencil aria-hidden="true" />
             Rename
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setColouring(true)}>
+            <Palette aria-hidden="true" />
+            Colour
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() =>
@@ -121,6 +144,23 @@ export function ListMenu({ list }: { list: ListDetail }) {
 
       <ResponsiveSheet open={renaming} onOpenChange={setRenaming} title="Rename list">
         {renaming ? <RenameForm list={list} onDone={() => setRenaming(false)} /> : null}
+      </ResponsiveSheet>
+
+      <ResponsiveSheet
+        open={colouring}
+        onOpenChange={setColouring}
+        title="List colour"
+        description={
+          list.visibility === "shared" ? "Everyone in the household sees this colour." : undefined
+        }
+      >
+        <ColourPicker
+          value={list.color}
+          onPick={(color) => {
+            setColouring(false);
+            startTransition(async () => report(await safely(() => setListColor(list.id, color))));
+          }}
+        />
       </ResponsiveSheet>
 
       <AlertDialog open={confirmPrivate} onOpenChange={setConfirmPrivate}>
@@ -176,5 +216,42 @@ function RenameForm({ list, onDone }: { list: ListDetail; onDone: () => void }) 
         Save
       </Button>
     </form>
+  );
+}
+
+/** A fixed set of light colours (D79), shown as named swatches. */
+function ColourPicker({
+  value,
+  onPick,
+}: {
+  value: ListColor | null;
+  onPick: (color: ListColor | null) => void;
+}) {
+  const options = [{ id: null, label: "None", hex: "#ffffff" }, ...LIST_COLORS];
+  return (
+    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-3" aria-label="Colours">
+      {options.map((option) => {
+        const selected = option.id === value;
+        return (
+          <li key={option.label}>
+            <button
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onPick(option.id)}
+              className="flex min-h-11 w-full items-center gap-2 rounded-lg border p-2 text-left text-sm font-medium hover:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-pressed:border-foreground aria-pressed:ring-1 aria-pressed:ring-foreground"
+            >
+              <span
+                aria-hidden="true"
+                className="flex size-7 shrink-0 items-center justify-center rounded-md border border-foreground/15"
+                style={{ backgroundColor: option.hex }}
+              >
+                {selected ? <Check className="size-4" /> : null}
+              </span>
+              {option.label}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

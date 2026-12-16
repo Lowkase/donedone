@@ -80,6 +80,21 @@ Poppins via `next/font` (self-hosted, OFL licence), weights 400 / 500 / 600.
 
 Lucide (shadcn/ui's default; thin, rounded, neutral). Sizes 16 (inline), 20 (default), 24 (tab bar); stroke 1.75.
 
+### List colours (D79)
+
+| Colour | Hex       | Muted text on it\* | Link (`--blue`) |
+| ------ | --------- | ------------------ | --------------- |
+| Yellow | `#fff6bf` | 7.1:1              | 5.1:1           |
+| Orange | `#ffe8d1` | 6.5:1              | 4.7:1           |
+| Pink   | `#fde2ea` | 6.4:1              | 4.6:1           |
+| Purple | `#ece6fb` | 6.4:1              | 4.6:1           |
+| Blue   | `#e0eeff` | 6.6:1              | 4.8:1           |
+| Green  | `#daf3e3` | 6.6:1              | 4.8:1           |
+| Teal   | `#d8f2f0` | 6.6:1              | 4.8:1           |
+| Grey   | `#ececec` | 6.5:1              | 4.8:1           |
+
+\* On a coloured surface `--muted-foreground` switches to `--foreground-secondary` (`#52525b`), because the lighter muted grey would sit just under 4.5:1. Surfaces use the `bg-list-surface` token, set per list by `listColorStyle()`; inputs keep their white background. Every colour is checked with axe in the end-to-end tests.
+
 ## Components
 
 shadcn/ui on Tailwind, restyled through the tokens above. The reference site is itself zinc-based Tailwind, so this fits without fighting the library.

@@ -15,13 +15,13 @@ Supporting objects in the non-API `private` schema: `settings` (single row; `all
 
 ## Lists
 
-| Table                 | Key columns                                                                                                                                     | Notes                                                                               |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `lists`               | `id`, `household_id`, `owner_id`, `kind` (`checklist` \| `inventory` \| `shopping`), `name`, `visibility` (`private` \| `shared`), `deleted_at` | One shopping list per household (partial unique index). `deleted_at` = in trash.    |
-| `list_items`          | `id`, `list_id`, `name`, `amount` (text), `store_id`, `note`, `done`, `done_at`, `position`, `created_by`                                       | Visibility comes from the parent list. `amount` is free text ("2 L", "3 bags").     |
-| `stores`              | `id`, `household_id`, `name` (unique per household, ignoring case)                                                                              | Store tags for shopping items.                                                      |
-| `shopping_categories` | `household_id`, `item_key` (normalized name), `category` (enum, store-walk order)                                                               | The household's own category choices; the app guesses the rest from the name (D72). |
-| `list_pins`           | `user_id`, `list_id`, `position`, `expanded` (show all items on Home, D78)                                                                      | Lists each person pins to Home.                                                     |
+| Table                 | Key columns                                                                                               | Notes                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `lists`               | `id`, `household_id`, `owner_id`, `kind` (``color`(sticky-note enum, null = white; D79),`deleted_at`      | `inventory` \| `shopping`), `name`, `visibility` (`private` \| `shared`), `deleted_at` | One shopping list per household (partial unique index). `deleted_at` = in trash. |
+| `list_items`          | `id`, `list_id`, `name`, `amount` (text), `store_id`, `note`, `done`, `done_at`, `position`, `created_by` | Visibility comes from the parent list. `amount` is free text ("2 L", "3 bags").        |
+| `stores`              | `id`, `household_id`, `name` (unique per household, ignoring case)                                        | Store tags for shopping items.                                                         |
+| `shopping_categories` | `household_id`, `item_key` (normalized name), `category` (enum, store-walk order)                         | The household's own category choices; the app guesses the rest from the name (D72).    |
+| `list_pins`           | `user_id`, `list_id`, `position`, `expanded` (show all items on Home, D78)                                | Lists each person pins to Home.                                                        |
 
 `list_items.store_id` tags a shopping item with a store (same household only, enforced by trigger); removing a store clears the tag. `public.get_shopping_list()` returns the household's shopping list, creating it on first use. `list_items` is in the `supabase_realtime` publication for live updates.
 
