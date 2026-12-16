@@ -297,12 +297,11 @@ function SortableRow({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        "relative flex items-center gap-1 bg-card pr-1 pl-1 first:rounded-t-xl last:rounded-b-xl",
+        "relative flex items-center bg-card pr-3 pl-0.5 first:rounded-t-xl last:rounded-b-xl",
         isDragging && "z-10 shadow-overlay",
       )}
     >
-      <TickBox item={item} onChange={() => onToggle(item)} />
-      <ItemText item={item} onEdit={() => !isTemp(item.id) && onEdit(item)} />
+      {/* Handle on the left, so a thumb scrolling down the right side never grabs it. */}
       <button
         type="button"
         ref={setActivatorNodeRef}
@@ -313,6 +312,8 @@ function SortableRow({
       >
         <GripVertical aria-hidden="true" className="size-5" strokeWidth={1.75} />
       </button>
+      <TickBox item={item} onChange={() => onToggle(item)} />
+      <ItemText item={item} onEdit={() => !isTemp(item.id) && onEdit(item)} />
     </li>
   );
 }
