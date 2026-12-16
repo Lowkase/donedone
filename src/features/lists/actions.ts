@@ -235,6 +235,20 @@ export async function clearDoneItems(listId: string): Promise<ActionResult> {
   return { ok: true, message: "Cleared ticked items" };
 }
 
+/** Remembers whether a pinned list shows all its items on Home (D78). */
+export async function setPinExpanded(listId: string, expanded: boolean): Promise<ActionResult> {
+  const member = await getCurrentMember();
+  if (!id.safeParse(listId).success || typeof expanded !== "boolean") return NOT_ALLOWED;
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("list_pins")
+    .update({ expanded })
+    .eq("user_id", member.userId)
+    .eq("list_id", listId);
+  if (error) return fail(error);
+  return { ok: true };
+}
+
 /** Saves the order of the person's own pinned lists on Home. */
 export async function reorderPins(orderedListIds: string[]): Promise<ActionResult> {
   const member = await getCurrentMember();

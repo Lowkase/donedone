@@ -158,3 +158,32 @@ test("reorder pinned lists on Home", async ({ page }) => {
   await page.reload();
   expect(await pinnedOrder()).toEqual([second, first]);
 });
+
+test("expand a pinned list on Home and it stays expanded", async ({ page }) => {
+  await signIn(page, "admin");
+  const name = `Long list ${Date.now()}`;
+  await createList(page, name, "Checklist");
+  const items = ["One", "Two", "Three", "Four", "Five", "Six"];
+  for (const item of items) await addItem(page, item);
+  await expect(page.getByRole("button", { name: "Six", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "List options" }).click();
+  await page.getByRole("menuitem", { name: "Pin to Home" }).click();
+  await expect(page.getByText("Pinned to Home")).toBeVisible();
+
+  await visit(page, "/");
+  const card = page.getByRole("listitem").filter({ has: page.getByRole("link", { name }) });
+  await expect(card.getByText("Four", { exact: true })).toBeVisible();
+  await expect(card.getByText("Six", { exact: true })).toHaveCount(0);
+
+  await card.getByRole("button", { name: `Show all 6 items in ${name}` }).click();
+  await expect(card.getByText("Six", { exact: true })).toBeVisible();
+
+  // Remembered for next time.
+  await expect(async () => {
+    await page.reload();
+    await expect(card.getByText("Six", { exact: true })).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+
+  await card.getByRole("button", { name: "Show less" }).click();
+  await expect(card.getByText("Six", { exact: true })).toHaveCount(0);
+});

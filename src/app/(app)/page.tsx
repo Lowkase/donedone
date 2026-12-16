@@ -6,10 +6,9 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/page-skeleton";
-import { VisibilityBadge } from "@/components/visibility-badge";
-import { KIND } from "@/features/lists/components/kind";
 import { PinOrder } from "@/features/lists/components/pin-order";
-import { getPinnedLists, type PinnedList } from "@/features/lists/queries";
+import { PinnedCard } from "@/features/lists/components/pinned-card";
+import { getPinnedLists } from "@/features/lists/queries";
 import { getWeek } from "@/features/meals/queries";
 import { RecipeCard } from "@/features/recipes/components/recipe-card";
 import { getRecipes } from "@/features/recipes/queries";
@@ -149,40 +148,5 @@ async function Home() {
         </section>
       ) : null}
     </>
-  );
-}
-
-function PinnedCard({ list }: { list: PinnedList }) {
-  const { icon: Icon, label } = KIND[list.kind];
-  return (
-    <Link
-      href={`/lists/${list.id}`}
-      className="flex h-full flex-col rounded-xl border bg-card p-4 shadow-xs transition-colors hover:border-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-    >
-      <span className="mb-3 flex items-center gap-2">
-        <Icon aria-hidden="true" className="size-4 text-muted-foreground" strokeWidth={1.75} />
-        <span className="text-xs font-semibold tracking-[0.02em] text-muted-foreground uppercase">
-          {label}
-        </span>
-        <VisibilityBadge visibility={list.visibility} className="ml-auto" />
-      </span>
-      <span className="text-lg leading-7 font-semibold">{list.name}</span>
-      {list.preview.length ? (
-        <ul className="mt-2 space-y-0.5 text-[0.9375rem] text-foreground-secondary">
-          {list.preview.map((name, index) => (
-            <li key={`${name}-${index}`} className="truncate">
-              {name}
-            </li>
-          ))}
-          {list.open > list.preview.length ? (
-            <li className="text-sm text-muted-foreground">
-              and {list.open - list.preview.length} more
-            </li>
-          ) : null}
-        </ul>
-      ) : (
-        <span className="mt-2 text-sm text-muted-foreground">Nothing left on it</span>
-      )}
-    </Link>
   );
 }

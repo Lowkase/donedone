@@ -159,8 +159,10 @@ export type PinnedList = {
   name: string;
   kind: ListKind;
   visibility: Visibility;
-  open: number;
-  preview: string[];
+  /** Every open item, in list order. */
+  items: string[];
+  /** Show all items on Home (D78). */
+  expanded: boolean;
 };
 
 /** The member's pinned lists for Home, with a few open items each. */
@@ -170,14 +172,14 @@ export async function getPinnedLists(): Promise<PinnedList[]> {
   const { data, error } = await supabase
     .from("list_pins")
     .select(
-      "position, list:lists(id, name, kind, visibility, deleted_at, list_items(name, done, position))",
+      "position, expanded, list:lists(id, name, kind, visibility, deleted_at, list_items(name, done, position))",
     )
     .eq("user_id", member.userId)
     .order("position")
     .order("created_at");
   if (error) throw error;
 
-  return data.flatMap(({ list }) => {
+  return data.flatMap(({ list, expanded }) => {
     if (!list || list.deleted_at) return [];
     const open = list.list_items
       .filter((i) => !i.done)
@@ -190,8 +192,8 @@ export async function getPinnedLists(): Promise<PinnedList[]> {
         name: list.name,
         kind: list.kind,
         visibility: list.visibility,
-        open: open.length,
-        preview: open.slice(0, 4).map((i) => i.name),
+        items: open.map((i) => i.name),
+        expanded,
       },
     ];
   });

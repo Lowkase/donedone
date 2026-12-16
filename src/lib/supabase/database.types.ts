@@ -258,6 +258,7 @@ export type Database = {
       list_pins: {
         Row: {
           created_at: string;
+          expanded: boolean;
           list_id: string;
           position: number;
           user_id: string;
@@ -265,12 +266,14 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          expanded?: boolean;
           list_id: string;
           position?: number;
           user_id: string;
         };
         Update: {
           created_at?: string;
+          expanded?: boolean;
           list_id?: string;
           position?: number;
           user_id?: string;
