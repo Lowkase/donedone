@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-import { isActive, NAV_ITEMS, SIDEBAR_MORE_ITEMS, type NavItem } from "./nav-items";
+import { isActive, NAV_ITEMS, MORE_ITEMS, type NavItem } from "./nav-items";
 
 const accentText = { blue: "text-blue", amber: "text-amber", peach: "text-peach" } as const;
 
@@ -22,7 +22,7 @@ export function SidebarNavLinks({ pathname }: { pathname: string | null }) {
         <SidebarLink key={item.href} item={item} pathname={pathname} />
       ))}
       <div role="separator" className="mx-3 my-2 border-t border-border-faint" />
-      {SIDEBAR_MORE_ITEMS.map((item) => (
+      {MORE_ITEMS.map((item) => (
         <SidebarLink key={item.href} item={item} pathname={pathname} />
       ))}
     </nav>

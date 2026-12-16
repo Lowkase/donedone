@@ -73,7 +73,7 @@ Poppins via `next/font` (self-hosted, OFL licence), weights 400 / 500 / 600.
 - Touch targets at least 44×44px (default button and input height is 44px).
 - Focus: 2px `--accent-blue` ring with 2px offset, visible on keyboard focus only.
 - Motion: 150ms colour transitions; 200–250ms ease-out for sheets and drawers; all motion disabled under `prefers-reduced-motion`.
-- Breakpoints: Tailwind defaults. Below `md` (768px): bottom tab bar of six; the last, "More", opens a bottom sheet with Trash, Settings and future modules (D68). `md`–`lg`: icon-only sidebar. `lg`+ (1024px): full sidebar.
+- Breakpoints: Tailwind defaults. Below `md` (768px): bottom tab bar of six; the last, "More", opens a bottom sheet with Settings, Feedback, Trash and future modules (D68, D80). `md`–`lg`: icon-only sidebar. `lg`+ (1024px): full sidebar.
 - Page content fills the width beside the sidebar at every size, with no maximum width; card grids add columns as the screen grows (up to 4 for lists, 6 for recipes). Text blocks keep a readable measure (`max-w-prose`). (D76)
 
 ### Icons

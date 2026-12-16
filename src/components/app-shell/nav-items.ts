@@ -28,17 +28,14 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 /**
- * Less-used places. Phones reach them through the "More" tab, so new modules
- * can join here without the tab bar growing; the sidebar lists the ones that
- * aren't already in the account menu.
+ * Less-used places, below a separator in the sidebar. Phones reach them through
+ * the "More" tab, so new modules can join here without the tab bar growing (D80).
  */
 export const MORE_ITEMS: NavItem[] = [
+  { href: "/settings", label: "Settings", icon: Settings },
   { href: "/feedback", label: "Feedback", icon: MessageSquarePlus },
   { href: "/trash", label: "Trash", icon: Trash2 },
-  { href: "/settings", label: "Settings", icon: Settings },
 ];
-
-export const SIDEBAR_MORE_ITEMS = MORE_ITEMS.filter((item) => item.href !== "/settings");
 
 export function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
