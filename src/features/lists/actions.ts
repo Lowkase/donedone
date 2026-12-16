@@ -235,6 +235,26 @@ export async function clearDoneItems(listId: string): Promise<ActionResult> {
   return { ok: true, message: "Cleared ticked items" };
 }
 
+/** Saves the order of the person's own pinned lists on Home. */
+export async function reorderPins(orderedListIds: string[]): Promise<ActionResult> {
+  const member = await getCurrentMember();
+  if (!z.array(id).max(100).safeParse(orderedListIds).success) return NOT_ALLOWED;
+  const supabase = await createClient();
+  const results = await Promise.all(
+    orderedListIds.map((listId, index) =>
+      supabase
+        .from("list_pins")
+        .update({ position: index + 1 })
+        .eq("user_id", member.userId)
+        .eq("list_id", listId),
+    ),
+  );
+  const error = results.find((r) => r.error)?.error ?? null;
+  if (error) return fail(error);
+  refresh();
+  return { ok: true, message: "Order saved" };
+}
+
 export async function reorderItems(listId: string, orderedIds: string[]): Promise<ActionResult> {
   await getCurrentMember();
   if (!id.safeParse(listId).success || !z.array(id).max(500).safeParse(orderedIds).success) {

@@ -95,7 +95,7 @@ export function RecipeBrowser({ recipes }: { recipes: RecipeSummary[] }) {
         ))}
       </div>
       {shown.length ? (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
           {shown.map((r) => (
             <li key={r.id}>
               <RecipeCard recipe={r} />

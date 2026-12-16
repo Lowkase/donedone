@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { VisibilityBadge } from "@/components/visibility-badge";
 import { KIND } from "@/features/lists/components/kind";
+import { PinOrder } from "@/features/lists/components/pin-order";
 import { getPinnedLists, type PinnedList } from "@/features/lists/queries";
 import { getWeek } from "@/features/meals/queries";
 import { RecipeCard } from "@/features/recipes/components/recipe-card";
@@ -102,10 +103,15 @@ async function Home() {
       </div>
       {pinned.length ? (
         <section aria-labelledby="pinned-heading" className="space-y-2">
-          <h2 id="pinned-heading" className="text-sm font-semibold text-muted-foreground">
-            Pinned lists
-          </h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <div className="flex items-center justify-between">
+            <h2 id="pinned-heading" className="text-sm font-semibold text-muted-foreground">
+              Pinned lists
+            </h2>
+            {pinned.length > 1 ? (
+              <PinOrder pins={pinned.map(({ id, name }) => ({ id, name }))} />
+            ) : null}
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {pinned.map((list) => (
               <li key={list.id}>
                 <PinnedCard list={list} />
@@ -133,7 +139,7 @@ async function Home() {
               All recipes
             </Link>
           </div>
-          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 2xl:grid-cols-6">
             {toTry.map((r) => (
               <li key={r.id}>
                 <RecipeCard recipe={r} />

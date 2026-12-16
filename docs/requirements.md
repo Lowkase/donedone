@@ -55,6 +55,7 @@ One system, three kinds (D19):
 ## Home
 
 - This week's dinners, shopping list count with a shortcut, pinned lists, a few "To try" recipes.
+- Pinned lists appear in each person's own order, set with "Reorder" (drag or up/down arrows). (D77)
 
 ## Feedback and what's new
 

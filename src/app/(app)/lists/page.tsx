@@ -27,7 +27,7 @@ function Section({ title, lists }: { title: string; lists: ListSummary[] }) {
   return (
     <section className="space-y-2">
       <h2 className="text-sm font-semibold text-muted-foreground">{title}</h2>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {lists.map((list) => (
           <li key={list.id}>
             <ListCard list={list} />

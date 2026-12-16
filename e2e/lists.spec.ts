@@ -115,3 +115,46 @@ test("pin to Home, move to trash and restore", async ({ page }) => {
   await visit(page, "/lists");
   await expect(page.getByRole("link", { name: new RegExp(name) })).toBeVisible();
 });
+
+test("reorder pinned lists on Home", async ({ page }) => {
+  await signIn(page, "admin");
+  const stamp = Date.now();
+  const first = `Pin first ${stamp}`;
+  const second = `Pin second ${stamp}`;
+  for (const name of [first, second]) {
+    await createList(page, name, "Checklist");
+    await page.getByRole("button", { name: "List options" }).click();
+    await page.getByRole("menuitem", { name: "Pin to Home" }).click();
+    await expect(page.getByText("Pinned to Home")).toBeVisible();
+  }
+
+  const pinnedOrder = async () => {
+    const links = page.getByRole("region", { name: "Pinned lists" }).getByRole("link");
+    // Home streams in; wait for both cards before reading their order.
+    for (const name of [first, second]) {
+      await expect(links.filter({ hasText: name })).toBeVisible();
+    }
+    const names = await links.allTextContents();
+    return [first, second].sort(
+      (a, b) => names.findIndex((n) => n.includes(a)) - names.findIndex((n) => n.includes(b)),
+    );
+  };
+
+  await visit(page, "/");
+  expect(await pinnedOrder()).toEqual([first, second]);
+
+  await page.getByRole("button", { name: "Reorder" }).click();
+  const dialog = page.getByRole("dialog", { name: "Reorder pinned lists" });
+  // Move the second one up until it sits above the first, wherever other pins are.
+  const rows = dialog.getByRole("listitem");
+  const position = async (name: string) =>
+    (await rows.allTextContents()).findIndex((text) => text.includes(name));
+  while ((await position(second)) > (await position(first))) {
+    await dialog.getByRole("button", { name: `Move ${second} up` }).click();
+  }
+  await dialog.getByRole("button", { name: "Save order" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await page.reload();
+  expect(await pinnedOrder()).toEqual([second, first]);
+});
