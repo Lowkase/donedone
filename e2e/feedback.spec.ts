@@ -40,6 +40,9 @@ test("what's new shows once per person", async ({ page }) => {
     admin.from("profiles").update({ last_seen_update: value }).in("id", ids);
 
   try {
+    // People only get notes written after they joined, and CI creates the
+    // test accounts fresh on every run: backdate them so every note applies.
+    await admin.from("profiles").update({ created_at: "2026-01-01T00:00:00Z" }).in("id", ids);
     await setLastSeen(null);
     await signIn(page, "admin");
     await visit(page, "/");
